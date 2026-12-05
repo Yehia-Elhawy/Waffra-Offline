@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About | Wafra</title>
+
+<style>
+/* =========================================================
+   1. VARIABLES & RESET
+   ========================================================= */
+:root{
+    --bg: #F6F5EB;
+    --primary: #596548;
+    --primary-dark: #3E4B35;
+    --olive: #7D8866;
+    --sage: #E3E6D9;
+    --sand: #EEEBDD;
+    --offwhite: #F6F5EB;
+
+    --font: 'DM Sans', sans-serif;
+    --font-display: 'Kaf Gulzar', Georgia, serif;
+}
+
+*{ box-sizing: border-box; margin: 0; padding: 0; }
+html{ scroll-behavior: smooth; }
+
+body{
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--primary);
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+img{ display: block; max-width: 100%; }
+a{ color: inherit; text-decoration: none; }
+button, a{ -webkit-tap-highlight-color: transparent; }
+:focus-visible{ outline: 2px solid var(--olive); outline-offset: 4px; }
+
+/* =========================================================
+   2. TYPOGRAPHY
+   ========================================================= */
+.display-4{ font: 400 clamp(45px, 6vw, 78px)/1.13 var(--font-display); }
+.display-5{ font: 400 clamp(34px, 4vw, 52px)/1.2 var(--font-display); }
+.h3{ font: 400 24px/1.25 var(--font-display); }
+.subtitle{ font: 700 18px/1.3 var(--font); }
+.body{ font: 400 16px/1.8 var(--font); }
+
+.eyebrow{
+    margin-bottom: 16px;
+    color: var(--olive);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+}
+
+/* =========================================================
+   3. LAYOUT & SHARED COMPONENTS
+   ========================================================= */
+.container{ width: min(1200px, calc(100% - 48px)); margin-inline: auto; }
+.section{ padding: 100px 0; }
+.bg-sage{ background: var(--sage); }
+.bg-sand{ background: var(--sand); }
+.center{ text-align: center; }
+
+.split{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+    align-items: center;
+}
+
+.copy p + p{ margin-top: 16px; }
+.copy .display-5{ margin-bottom: 24px; }
+
+/* Images */
+.img-slot{ border-radius: 14px; overflow: hidden; background: var(--sage); }
+.img-slot img{ width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+.img-slot:hover img{ transform: scale(1.035); }
+.ratio-4-3{ aspect-ratio: 4 / 3; }
+.ratio-wide{ aspect-ratio: 21 / 8; }
+
+/* Icons */
+.ico{
+    width: 22px; height: 22px;
+    fill: none; stroke: currentColor; stroke-width: 1.75;
+    stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* Three-column blocks */
+.cols-3{ display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 64px; }
+.col{ padding: 0 40px; text-align: center; }
+.col + .col{ border-inline-start: 1px solid rgba(89,101,72,.25); }
+.col h3{ margin-bottom: 12px; }
+.col .subtitle{ margin-bottom: 8px; }
+
+.icon-circle{
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    margin: 0 auto 24px;
+    display: grid; place-items: center;
+    background: var(--sand);
+    color: var(--olive);
+}
+.bg-sage .icon-circle{ background: var(--offwhite); }
+
+/* =========================================================
+   4. PAGE SECTIONS
+   ========================================================= */
+
+/* ---- Hero ---- */
+.hero{
+    position: relative;
+    overflow: hidden;
+    padding: 120px 0;
+    min-height: 650px;
+    display: flex;
+    align-items: center;
+    background: var(--primary-dark);
+}
+.hero-bg{ position: absolute; inset: 0; }
+.hero-bg img{
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: center;
+    filter: brightness(1.12) contrast(1.08) saturate(1.05);
+}
+.hero-bg::after{
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, rgba(42,52,35,.78) 0%, rgba(42,52,35,.48) 42%, rgba(42,52,35,.12) 100%);
+}
+.hero .container{ position: relative; z-index: 1; }
+.hero-copy{ max-width: 650px; }
+.hero h1{
+    color: var(--offwhite);
+    font-family: var(--font-display);
+    font-size: clamp(45px, 6vw, 78px);
+    line-height: 1.13;
+    font-weight: 400;
+    margin-bottom: 24px;
+    text-shadow: 0 3px 18px rgba(0,0,0,.25);
+}
+.hero p{
+    max-width: 530px;
+    color: rgba(246,245,235,.93);
+    font-size: clamp(15px, 1.8vw, 19px);
+    line-height: 1.8;
+    text-shadow: 0 2px 10px rgba(0,0,0,.3);
+}
+.tag{
+    display: inline-block;
+    padding: 10px 17px;
+    border: 1px solid rgba(246,245,235,.6);
+    border-radius: 30px;
+    color: var(--offwhite);
+    font: 700 11px/1.3 var(--font);
+    margin-bottom: 27px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+/* ---- Our Approach ---- */
+.approach-head{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+    margin-bottom: 64px;
+    align-items: start;
+}
+
+/* ---- Our Targets ---- */
+.target-label{
+    font: 700 12px/1.3 var(--font);
+    color: var(--olive);
+    text-transform: uppercase;
+    letter-spacing: 2.5px;
+    margin-bottom: 8px;
+}
+.target-number{ font: 400 72px/1 var(--font-display); color: var(--primary); margin-bottom: 12px; }
+
+/* =========================================================
+   5. HEADER / NAVBAR
+   ========================================================= */
+
+
+
+    
+
+    
+
+    /* --- Logo --- */
+
+    
+
+    
+
+    /* --- Desktop links --- */
+
+    
+
+    
+
+    /* Underline that grows on hover */
+    
+
+
+    /* --- Right side: search, login, sign up, burger --- */
+
+    
+
+    
+
+    
+
+    /* Filled "Sign Up" variant */
+    
+
+    
+
+    
+
+    
+
+    /* Burger button (hidden on desktop, shown <=900px) */
+    
+
+    /* --- Search drawer (opened by JS) --- */
+
+    
+
+    
+
+    
+
+    
+
+    /* Hide the browser's default "x" inside the search input */
+    
+
+    
+
+    /* Round close (X) button inside the search form */
+    
+
+    
+
+    /* --- Mobile dropdown menu --- */
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+/* =========================================================
+   6. FOOTER
+   ========================================================= */
+
+
+
+
+
+
+
+
+/* =========================================================
+   7. SIGN UP POPUP (same green design as home)
+   ========================================================= */
+/* =========================================================
+   7. SIGN UP POPUP (same as donation page)
+   ========================================================= */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* =========================================================
+   8. RESPONSIVE (largest to smallest)
+   ========================================================= */
+
+@media (max-width: 900px){
+    
+    
+    
+    
+       /* <-- ده الناقص */
+}
+
+@media (max-width: 800px){
+    .section{ padding: 70px 0; }
+    .split, .approach-head, .cols-3{ grid-template-columns: 1fr; gap: 40px; }
+    .col{ padding: 0; }
+    .col + .col{ border-inline-start: 0; border-top: 1px solid rgba(89,101,72,.25); padding-top: 40px; }
+    .ratio-wide{ aspect-ratio: 4 / 3; }
+    .target-number{ font-size: 58px; }
+
+    .hero{ min-height: 580px; padding: 85px 0; }
+    .hero-bg::after{ background: linear-gradient(90deg, rgba(42,52,35,.72), rgba(42,52,35,.40)); }
+}
+
+
+
+@media (max-width: 480px){
+    .container{ width: calc(100% - 32px); }
+    .hero{ min-height: 540px; padding: 70px 0; }
+    .hero h1{ font-size: 42px; }
+    .display-5{ font-size: 34px; }
+}
+</style>
+  <link rel="icon" type="image/png" href="assets/images/Wafra-Favicon.png">
+  <link rel="apple-touch-icon" href="assets/images/Wafra-Favicon.png">
+  <link rel="stylesheet" href="assets/css/site-chrome.css">
+</head>
+
+<body>
+<div id="site-header"></div>
+<script src="assets/js/site-chrome.js" defer></script>
+
+<!-- ===================== NAVIGATION ===================== -->
+
+<main>
+
+<!-- ===================== HERO ===================== -->
+<section class="hero">
+    <div class="hero-bg">
+        <img src="assets/images/about1.webp" alt="Packed meals and paper bags" width="1024" height="682" loading="lazy">
+    </div>
+
+    <div class="container">
+        <div class="hero-copy">
+            <span class="tag">About Wafra</span>
+
+            <h1 class="display-4">
+                More Than Food. A Better Way to Make a Difference.
+            </h1>
+
+            <p class="body">
+                Wafra brings individuals, food businesses, and charitable
+                organizations together to make good food more accessible,
+                reduce food waste, and support communities through donations.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== WHO WE ARE ===================== -->
+<section class="section">
+    <div class="container split">
+
+        <div class="copy">
+            <p class="body eyebrow">WHO WE ARE</p>
+
+            <h2 class="display-5">
+                More Than a Marketplace. A Connection with Purpose.
+            </h2>
+
+            <p class="body">
+                Wafra is a platform that connects individuals, food businesses,
+                and charitable organizations through food purchasing and
+                donation opportunities.
+            </p>
+
+            <p class="body">
+                Customers can discover and order meals for themselves, while
+                also having the opportunity to donate meals and support people
+                in need.
+            </p>
+
+            <p class="body">
+                Food businesses can showcase their products through Wafra,
+                reach more customers, and become part of a platform that
+                combines food commerce with a meaningful social purpose.
+            </p>
+
+            <p class="body">
+                By bringing these experiences together, Wafra aims to make
+                responsible food consumption and giving part of everyday life.
+            </p>
+        </div>
+
+        <div class="img-slot ratio-4-3">
+            <img src="assets/images/about2.webp" alt="Preparing meals in a kitchen" width="1024" height="682" loading="lazy">
+        </div>
+
+    </div>
+</section>
+
+<!-- ===================== OUR PURPOSE ===================== -->
+<section class="section bg-sage">
+    <div class="container">
+
+        <div class="center">
+            <p class="body eyebrow">OUR PURPOSE</p>
+            <h2 class="display-5">A Better Way to Make Every Meal Matter.</h2>
+        </div>
+
+        <div class="cols-3">
+
+            <div class="col">
+                <div class="icon-circle">
+                    <svg class="ico" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10"/>
+                        <circle cx="12" cy="12" r="6"/>
+                        <circle cx="12" cy="12" r="2"/>
+                    </svg>
+                </div>
+                <h3 class="h3">Our Mission</h3>
+                <p class="body">
+                    To reduce food waste and make food donations more accessible
+                    by connecting food businesses, individuals, and charitable
+                    organizations.
+                </p>
+            </div>
+
+            <div class="col">
+                <div class="icon-circle">
+                    <svg class="ico" viewBox="0 0 24 24">
+                        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                </div>
+                <h3 class="h3">Our Vision</h3>
+                <p class="body">
+                    To build a community where good food is valued, food waste
+                    is reduced, and responsible food consumption and giving
+                    become part of everyday life.
+                </p>
+            </div>
+
+            <div class="col">
+                <div class="icon-circle">
+                    <svg class="ico" viewBox="0 0 24 24">
+                        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                        <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                    </svg>
+                </div>
+                <h3 class="h3">Our Goal</h3>
+                <p class="body">
+                    To create a sustainable platform that makes it easier for
+                    people to enjoy good food while giving businesses and
+                    individuals meaningful ways to contribute to society.
+                </p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ===================== OUR APPROACH ===================== -->
+<section class="section">
+    <div class="container">
+
+        <div class="approach-head">
+            <div>
+                <p class="body eyebrow">OUR APPROACH</p>
+                <h2 class="display-5">Food, People &amp; Purpose.</h2>
+            </div>
+
+            <div class="copy">
+                <p class="body">
+                    At Wafra, food is more than a product. It can bring people
+                    together, support communities, and create opportunities
+                    for positive change.
+                </p>
+
+                <p class="body">
+                    We believe that everyday food choices and larger collective
+                    initiatives can contribute to a more responsible food system.
+                </p>
+
+                <p class="body">
+                    By connecting food businesses, individuals, and charitable
+                    organizations, we aim to make every interaction an
+                    opportunity for greater impact.
+                </p>
+            </div>
+        </div>
+
+        <div class="img-slot ratio-wide">
+            <img src="assets/images/about3.webp" alt="Fresh produce and packed meals" width="1024" height="682" loading="lazy">
+        </div>
+
+    </div>
+</section>
+
+<!-- ===================== OUR IMPACT ===================== -->
+<section class="section bg-sand">
+    <div class="container split">
+
+        <div class="copy">
+            <p class="body eyebrow">OUR IMPACT</p>
+
+            <h2 class="display-5">
+                Making Sustainability Part of Everyday Choices.
+            </h2>
+
+            <p class="body">
+                Reducing food waste is at the heart of Wafra's environmental
+                purpose.
+            </p>
+
+            <p class="body">
+                Through responsible food purchasing and food donations, Wafra
+                aims to help good food reach people who need it instead of
+                going to waste.
+            </p>
+
+            <p class="body">
+                Beyond individual contributions, we want to create
+                opportunities for businesses and larger organizations to
+                participate in meaningful social responsibility initiatives.
+            </p>
+
+            <p class="body">
+                From charitable food donations to coordinated community events,
+                Wafra aims to make it easier for organizations to turn their
+                intentions into meaningful action.
+            </p>
+        </div>
+
+        <div class="img-slot ratio-4-3">
+            <img src="assets/images/about4.webp" alt="Meal box with Wafra logo" width="693" height="511" loading="lazy">
+        </div>
+
+    </div>
+</section>
+
+<!-- ===================== PARTNERSHIPS ===================== -->
+<section class="section">
+    <div class="container">
+
+        <div class="split">
+            <div class="copy">
+                <p class="body eyebrow">PARTNERSHIPS</p>
+
+                <h2 class="display-5">
+                    Together, We Make Food Matter.
+                </h2>
+
+                <p class="body">
+                    We believe meaningful impact becomes stronger when
+                    businesses and organizations work together.
+                </p>
+
+                <p class="body">
+                    Wafra aims to become a connecting and coordinating partner
+                    for companies, brands, and organizations that want to
+                    participate in food donation initiatives and demonstrate
+                    their commitment to social responsibility.
+                </p>
+
+                <p class="body">
+                    Whether it is a large-scale food donation, a company event
+                    supporting charitable causes, or a collaborative community
+                    initiative, Wafra can help coordinate the connection
+                    between organizations, food providers, and charitable
+                    partners.
+                </p>
+            </div>
+
+            <div class="img-slot ratio-4-3">
+                <img src="assets/images/about5.webp" alt="Wafra bags in front of the Wafra banner" width="1024" height="768" loading="lazy">
+            </div>
+        </div>
+
+        <div class="cols-3">
+
+            <div class="col">
+                <div class="icon-circle">
+                    <svg class="ico" viewBox="0 0 24 24">
+                        <rect width="20" height="14" x="2" y="7" rx="2"/>
+                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                    </svg>
+                </div>
+                <h3 class="h3">Corporate &amp; Business Partners</h3>
+                <p class="body">
+                    Turn your social responsibility goals into meaningful food
+                    donation initiatives. Work with Wafra to coordinate
+                    donations and community-focused events.
+                </p>
+            </div>
+
+            <div class="col">
+                <div class="icon-circle">
+                    <svg class="ico" viewBox="0 0 24 24">
+                        <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                        <polyline points="9 22 9 12 15 12 15 22"/>
+                    </svg>
+                </div>
+                <h3 class="h3">Food Businesses</h3>
+                <p class="body">
+                    Showcase your products, reach more customers, and become
+                    part of a platform that connects food commerce with a
+                    greater purpose.
+                </p>
+            </div>
+
+            <div class="col">
+                <div class="icon-circle">
+                    <svg class="ico" viewBox="0 0 24 24">
+                        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                    </svg>
+                </div>
+                <h3 class="h3">Charitable Organizations</h3>
+                <p class="body">
+                    Connect with food donation initiatives and opportunities
+                    to receive support through Wafra's growing network.
+                </p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ===================== OUR TARGETS ===================== -->
+<section class="section bg-sage">
+    <div class="container">
+
+        <div class="center">
+            <p class="body eyebrow">OUR TARGETS</p>
+
+            <h2 class="display-5">
+                Our Goals for the First 6 Months
+            </h2>
+
+            <p class="body" style="margin-top:16px">
+                These are the milestones we are working toward during our
+                first six months. They are targets, not results achieved so far.
+            </p>
+        </div>
+
+        <div class="cols-3">
+
+            <div class="col">
+                <div class="icon-circle">
+                    <svg class="ico" viewBox="0 0 24 24">
+                        <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                        <polyline points="9 22 9 12 15 12 15 22"/>
+                    </svg>
+                </div>
+                <p class="target-label">Target</p>
+                <p class="target-number">20</p>
+                <p class="subtitle">Business Partners</p>
+                <p class="body">Build partnerships with 20 food businesses.</p>
+            </div>
+
+            <div class="col">
+                <div class="icon-circle">
+                    <svg class="ico" viewBox="0 0 24 24">
+                        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                    </svg>
+                </div>
+                <p class="target-label">Target</p>
+                <p class="target-number">5</p>
+                <p class="subtitle">Charity Partners</p>
+                <p class="body">Collaborate with 5 charitable organizations.</p>
+            </div>
+
+            <div class="col">
+                <div class="icon-circle">
+                    <svg class="ico" viewBox="0 0 24 24">
+                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                </div>
+                <p class="target-label">Target</p>
+                <p class="target-number">500</p>
+                <p class="subtitle">Registered Customers</p>
+                <p class="body">Reach 500 registered customers.</p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+
+<!-- ===================== SIGN UP POPUP ===================== -->
+
+
+
+<script src="assets/js/supabase-client.js"></script>
+<div id="site-footer"></div>
+</body>
+</html>

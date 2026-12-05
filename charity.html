@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wafra | Charity Desk</title>
+
+  <link rel="stylesheet" href="assets/css/admin.css">
+  <link rel="stylesheet" href="assets/css/site-chrome.css">
+  <link rel="icon" type="image/png" href="assets/images/Wafra-Favicon.png">
+  <link rel="apple-touch-icon" href="assets/images/Wafra-Favicon.png">
+</head>
+<body>
+
+  <div id="site-header"></div>
+  <script src="assets/js/site-chrome.js"></script>
+
+  <main class="dash-page">
+    <div class="dash-container dash-content">
+
+      <section class="dash-hero">
+        <div class="hero-copy">
+          <p class="eyebrow">CHARITY WORKSPACE</p>
+          <h1 class="display-title">Charity desk</h1>
+          <p>See new meal donations in Supabase, decide what you can receive, and record delivery proof for every batch.</p>
+          <p style="margin-top:12px"><span class="tag" id="charity-tag">Charity account</span></p>
+        </div>
+        <div class="hero-actions">
+          <a class="btn" href="donation.html">How donations work</a>
+          <a class="btn solid" href="track-delivery.html">Track deliveries</a>
+          <button class="btn" type="button" id="refresh-btn">Refresh data</button>
+        </div>
+      </section>
+
+      <nav class="dash-quicknav" aria-label="Jump to charity desk section">
+        <a href="#donations-panel">Donations</a>
+        <a href="#delivery-section">Confirm Delivery</a>
+        <a href="#charity-profile-section">Charity Profile</a>
+      </nav>
+
+      <div class="mode-banner" id="mode-banner" hidden></div>
+
+      <section class="kpi-grid" id="kpi-grid" aria-label="Charity key figures"></section>
+
+      <section class="panel" id="open-pool-panel" style="margin-bottom:22px" hidden>
+        <div class="panel-head">
+          <div><h2 class="panel-title">Open surplus pool</h2><p class="panel-sub">Surplus batches open to any verified charity. Claim one to accept it.</p></div>
+          <span class="tag" id="open-count">0 open</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Donation</th><th>Business</th><th>Items</th><th>Meals</th><th>Created</th><th>Action</th></tr></thead>
+            <tbody id="open-donations-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" id="donations-panel" style="margin-bottom:22px">
+        <div class="panel-head">
+          <div><h2 class="panel-title">Donations</h2><p class="panel-sub">New requests appear at the top with the donor and pickup details.</p></div>
+          <span class="tag" id="new-count">0 new</span>
+        </div>
+        <div class="toolbar" role="group" aria-label="Filter donations">
+          <button class="filter-btn active" type="button" data-filter="all">All</button>
+          <button class="filter-btn" type="button" data-filter="pending">New</button>
+          <button class="filter-btn" type="button" data-filter="accepted">Accepted</button>
+          <button class="filter-btn" type="button" data-filter="picked_up">Picked up</button>
+          <button class="filter-btn" type="button" data-filter="delivered">Delivered</button>
+          <button class="filter-btn" type="button" data-filter="rejected">Rejected</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Donation</th><th>Donor</th><th>Items</th><th>Status</th><th>Received</th><th>Action</th></tr></thead>
+            <tbody id="donations-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="split">
+        <aside class="panel" id="delivery-section">
+          <div class="panel-head"><div><h2 class="panel-title">Confirm a delivery</h2><p class="panel-sub">Complete the handover for a picked-up donation.</p></div></div>
+          <div class="panel-body">
+            <form id="delivery-form">
+              <div class="field">
+                <label for="delivery-donation">Picked-up donation</label>
+                <select id="delivery-donation" required><option value="">Choose a donation…</option></select>
+              </div>
+              <div class="field">
+                <label for="beneficiaries">Beneficiaries served</label>
+                <input type="number" id="beneficiaries" min="1" max="100000" placeholder="e.g. 20" required>
+              </div>
+              <div class="field">
+                <label for="proof-url">Proof image URL (optional)</label>
+                <input type="url" id="proof-url" placeholder="https://…">
+              </div>
+              <button class="btn solid" type="submit" id="confirm-delivery">Confirm delivery</button>
+            </form>
+          </div>
+          <div class="panel-head"><div><h2 class="panel-title">Recent activity</h2><p class="panel-sub">Your latest charity decisions.</p></div></div>
+          <div class="panel-body"><div class="activity-list" id="activity-list"></div></div>
+        </aside>
+
+        <section class="panel" id="charity-profile-section">
+          <div class="panel-head"><div><h2 class="panel-title">Charity profile</h2><p class="panel-sub">Account details loaded from your Supabase charity record.</p></div></div>
+          <div class="panel-body" id="charity-profile"></div>
+          <div class="panel-head"><div><h2 class="panel-title">Distribution progress</h2><p class="panel-sub">How received donations are moving to beneficiaries.</p></div></div>
+          <div class="panel-body" id="distribution-progress"></div>
+        </section>
+      </div>
+
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/js/supabase-client.js"></script>
+  <script src="assets/js/admin-common.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var A = window.WafraAdmin;
+      var charity = null;
+      var partners = [];
+      var openDonations = [];
+      var donations = [];
+      var deliveries = [];
+      var directory = {};
+      var filter = "all";
+      var NEXT = { pending: "accepted", accepted: "picked_up" };
+      var NEXT_LABEL = { pending: "Accept", accepted: "Mark picked up" };
+
+      function mealTotal(donation) {
+        return (donation.donation_items || []).reduce(function (sum, item) {
+          return sum + Number(item.quantity || 0);
+        }, 0);
+      }
+
+      function donorDisplay(row) {
+        if (row.partner_id) {
+          var biz = partners.find(function (p) { return String(p.id) === String(row.partner_id); });
+          if (biz) return biz.business_name + (biz.city ? " (" + biz.city + ")" : "");
+        }
+        var donor = directory[String(row.donor_user_id)];
+        return donor ? (donor.name || donor.email) : ((row.donor_type || "Donor").replace(/_/g, " "));
+      }
+
+      function itemNames(donation) {
+        var items = donation.donation_items || [];
+        if (!items.length) return "See donation items";
+        return items.map(function (item) {
+          var embedded = item.menu_items;
+          var first = Array.isArray(embedded) ? embedded[0] : embedded;
+          var label = first ? first.name : "Menu item #" + item.menu_item_id;
+          return (item.quantity || 1) + " × " + label;
+        }).join(", ");
+      }
+
+      function deliveryFor(id) {
+        return deliveries.find(function (row) { return String(row.donation_id) === String(id); }) || null;
+      }
+
+      async function load() {
+        charity = null;
+        partners = [];
+        openDonations = [];
+        donations = [];
+        deliveries = [];
+
+        var charityResult = await A.fetchRows(
+          "charities",
+          "id,user_id,name,registration_number,address,city,description,is_verified",
+          { user_id: A.state.profile && A.state.profile.id }
+        );
+        if (charityResult.error) { A.reportError(charityResult.error, "Charity lookup"); return; }
+        if (!charityResult.rows.length) return;
+        charity = charityResult.rows[0];
+
+        var results = await Promise.all([
+          A.fetchRows(
+            "donations",
+            "id,donor_user_id,donor_type,partner_id,charity_id,status,created_at,donation_items(quantity,menu_item_id,menu_items(name))",
+            null
+          ),
+          A.fetchRows(
+            "deliveries",
+            "id,donation_id,charity_id,beneficiaries_count,proof_image_url,delivered_at,notes",
+            { charity_id: charity.id }
+          ),
+          A.fetchRows("partners", "id,business_name,city", { is_verified: true })
+        ]);
+
+        if (results[0].error) A.reportError(results[0].error, "Donations load");
+        else {
+          var allDonations = results[0].rows || [];
+          openDonations = allDonations.filter(function (row) { return row.charity_id == null && row.status === "pending"; });
+          donations = allDonations.filter(function (row) { return String(row.charity_id) === String(charity.id); });
+        }
+
+        if (results[1].error) A.reportError(results[1].error, "Deliveries load");
+        else deliveries = results[1].rows;
+
+        if (!results[2].error) partners = results[2].rows;
+
+        directory = await A.directory(donations.concat(openDonations).map(function (row) { return row.donor_user_id; }).filter(Boolean));
+      }
+
+      function renderKpis() {
+        var boxes = donations.reduce(function (sum, row) {
+          return sum + (row.donation_items || []).reduce(function (n, item) { return n + Number(item.quantity || 0); }, 0);
+        }, 0);
+        var beneficiaries = deliveries.reduce(function (sum, row) { return sum + Number(row.beneficiaries_count || 0); }, 0);
+
+        A.setKpis([
+          { label: "New donations", value: donations.filter(function (row) { return row.status === "pending"; }).length, note: "Need your decision", accent: true },
+          { label: "Accepted", value: donations.filter(function (row) { return row.status === "accepted"; }).length, note: "Awaiting pickup" },
+          { label: "Picked up", value: donations.filter(function (row) { return row.status === "picked_up"; }).length, note: "Ready to distribute" },
+          { label: "Delivered", value: donations.filter(function (row) { return row.status === "delivered"; }).length, note: "Proof recorded" },
+          { label: "Meal boxes", value: boxes, note: "Across visible donations" },
+          { label: "Beneficiaries", value: beneficiaries, note: "Recorded on deliveries" }
+        ]);
+      }
+
+      function renderOpenPool() {
+        var panel = document.getElementById("open-pool-panel");
+        var body = document.getElementById("open-donations-body");
+        var countEl = document.getElementById("open-count");
+        if (countEl) countEl.textContent = openDonations.length + " open";
+        if (panel) panel.hidden = !openDonations.length;
+        if (!body) return;
+        if (!body) return;
+        if (!openDonations.length) {
+          body.innerHTML = A.emptyRow(6, charity ? "No open surplus batches right now." : "Complete charity signup to view open surplus batches.");
+          return;
+        }
+        var sorted = openDonations.slice().sort(function (a, b) {
+          return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+        });
+        body.innerHTML = sorted.map(function (row) {
+          return `<tr>
+            <td class="cell-title">DN-${String(row.id).padStart(4, "0")}</td>
+            <td>${A.esc(donorDisplay(row))}</td>
+            <td>${A.esc(itemNames(row))}</td>
+            <td><strong>${mealTotal(row)}</strong></td>
+            <td>${A.esc(A.timeAgo(row.created_at))}</td>
+            <td><button class="btn small solid" type="button" data-claim="${row.id}"${charity && !charity.is_verified ? " disabled" : ""}>Claim &amp; Accept</button></td>
+          </tr>`;
+        }).join("");
+      }
+
+      function renderDonations() {
+        var body = document.getElementById("donations-body");
+        var rows = donations.filter(function (row) { return filter === "all" || row.status === filter; });
+        document.getElementById("new-count").textContent = donations.filter(function (row) { return row.status === "pending"; }).length + " new";
+
+        if (!rows.length) { body.innerHTML = A.emptyRow(6, charity ? "No donations in this view." : "Complete charity signup to see your donations."); return; }
+
+        body.innerHTML = rows.map(function (row) {
+          var next = NEXT[row.status];
+          var action = next
+            ? '<button class="btn small ' + (row.status === "pending" ? "solid" : "") + '" type="button" data-advance="' + row.id + '">' + NEXT_LABEL[row.status] + "</button>"
+            : (row.status === "picked_up"
+              ? '<button class="btn small solid" type="button" data-confirm="' + row.id + '">Confirm delivery</button>'
+              : (row.status === "rejected" ? '<span class="muted">Declined</span>' : A.badge(row.status)));
+          var reject = row.status === "pending"
+            ? ' <button class="btn small danger" type="button" data-reject="' + row.id + '">Decline</button>' : "";
+          var donorLabel = donorDisplay(row);
+          var proof = deliveryFor(row.id);
+          return `<tr>
+            <td class="cell-title">DN-${String(row.id).padStart(4, "0")}</td>
+            <td>${A.esc(donorLabel)}</td>
+            <td>${A.esc(itemNames(row))}<span class="cell-sub">${proof && proof.proof_image_url ? "Proof uploaded" : ""}</span></td>
+            <td>${A.badge(row.status)}</td>
+            <td>${A.esc(A.timeAgo(row.created_at))}</td>
+            <td><div class="actions">${action}${reject}</div></td>
+          </tr>`;
+        }).join("");
+      }
+
+      function renderDeliveryForm() {
+        var select = document.getElementById("delivery-donation");
+        var picked = donations.filter(function (row) { return row.status === "picked_up"; });
+        var previous = select.value;
+        select.innerHTML = '<option value="">Choose a donation…</option>' + picked.map(function (row) {
+          return '<option value="' + row.id + '">DN-' + String(row.id).padStart(4, "0") + " · " + A.esc(itemNames(row)) + "</option>";
+        }).join("");
+        if (picked.some(function (row) { return row.id === previous; })) select.value = previous;
+        var button = document.getElementById("confirm-delivery");
+        if (button) button.disabled = picked.length === 0;
+      }
+
+      function renderProfile() {
+        var box = document.getElementById("charity-profile");
+        var tag = document.getElementById("charity-tag");
+        if (!charity) {
+          if (tag) tag.textContent = "Charity account";
+          box.innerHTML = '<p class="muted">No charity profile is linked to this account. Complete <a href="signup.html" style="text-decoration:underline">charity signup</a> to use this desk.</p>';
+        } else {
+          if (tag) tag.textContent = charity.is_verified ? "Verified charity" : "Pending verification";
+          box.innerHTML = `
+            <div class="health-row"><span><strong>${A.esc(charity.name || "Your charity")}</strong></span>${A.badge(charity.is_verified ? "approved" : "pending")}</div>
+            <div class="health-row"><span>Registration</span><span>${A.esc(charity.registration_number || "—")}</span></div>
+            <div class="health-row"><span>City</span><span>${A.esc(charity.city || "—")}</span></div>
+            <div class="health-row"><span>Address</span><span>${A.esc(charity.address || "—")}</span></div>
+            <div class="health-row"><span>Signed in as</span><span>${A.esc((A.state.profile && A.state.profile.email) || "—")}</span></div>`;
+        }
+
+        var progress = document.getElementById("distribution-progress");
+        var received = donations.filter(function (row) { return ["accepted", "picked_up", "delivered"].indexOf(row.status) !== -1; }).length;
+        var total = donations.length || 1;
+        var pct = Math.round((received / total) * 100);
+        progress.innerHTML = '<div class="progress" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><span style="width:' + pct + '%"></span></div>' +
+          "<p class=\"panel-sub\" style=\"margin-top:10px\">" + received + " of " + donations.length + " visible donations accepted or further along (" + pct + "%).</p>";
+      }
+
+      function renderActivity() {
+        var items = donations.map(function (row) {
+          return { text: "Donation DN-" + String(row.id).padStart(4, "0") + " is " + row.status + ".", at: row.created_at };
+        });
+        deliveries.forEach(function (row) {
+          items.push({ text: "Delivery confirmed for donation #" + row.donation_id + " (" + (row.beneficiaries_count || 0) + " beneficiaries).", at: row.delivered_at });
+        });
+        A.renderActivity(items);
+      }
+
+      function renderAll() {
+        renderKpis();
+        renderOpenPool();
+        renderDonations();
+        renderDeliveryForm();
+        renderProfile();
+        renderActivity();
+      }
+
+      async function setStatus(row, status) {
+        var result = await A.callRpc("wafra_set_donation_status", { p_donation_id: row.id, p_status: status });
+        if (!result.ok) { A.reportError(result.error, "Donation update"); return false; }
+        row.status = status;
+        return true;
+      }
+
+      document.addEventListener("click", async function (event) {
+        var claimBtn = event.target.closest("[data-claim]");
+        if (claimBtn) {
+          var claimId = Number(claimBtn.getAttribute("data-claim"));
+          claimBtn.disabled = true;
+          var claimResult = await A.callRpc("wafra_claim_open_donation", { p_donation_id: claimId });
+          if (!claimResult.ok) {
+            A.reportError(claimResult.error, "Claim surplus batch");
+            await load();
+            renderAll();
+            return;
+          }
+          A.toast("DN-" + String(claimId).padStart(4, "0") + " claimed and accepted.");
+          await load();
+          renderAll();
+          return;
+        }
+
+        var filterBtn = event.target.closest("[data-filter]");
+        if (filterBtn) {
+          filter = filterBtn.getAttribute("data-filter");
+          document.querySelectorAll("[data-filter]").forEach(function (btn) { btn.classList.toggle("active", btn === filterBtn); });
+          renderDonations();
+          return;
+        }
+
+        var advanceBtn = event.target.closest("[data-advance]");
+        if (advanceBtn) {
+          var row = donations.find(function (item) { return String(item.id) === String(advanceBtn.getAttribute("data-advance")); });
+          if (!row || !NEXT[row.status]) return;
+          advanceBtn.disabled = true;
+          if (!await setStatus(row, NEXT[row.status])) { advanceBtn.disabled = false; return; }
+          A.toast("DN-" + String(row.id).padStart(4, "0") + " → " + row.status.replace(/_/g, " "));
+          renderAll();
+          return;
+        }
+
+        var rejectBtn = event.target.closest("[data-reject]");
+        if (rejectBtn) {
+          var rejected = donations.find(function (item) { return String(item.id) === String(rejectBtn.getAttribute("data-reject")); });
+          if (!rejected || rejected.status !== "pending") return;
+          rejectBtn.disabled = true;
+          if (!await setStatus(rejected, "rejected")) { rejectBtn.disabled = false; return; }
+          A.toast("Donation DN-" + String(rejected.id).padStart(4, "0") + " declined.");
+          renderAll();
+          return;
+        }
+
+        var confirmBtn = event.target.closest("[data-confirm]");
+        if (confirmBtn) {
+          var select = document.getElementById("delivery-donation");
+          select.value = confirmBtn.getAttribute("data-confirm");
+          document.getElementById("beneficiaries").focus();
+          A.toast("Add the beneficiary count, then confirm delivery below.");
+          return;
+        }
+
+        if (event.target.closest("#refresh-btn")) {
+          await load();
+          renderAll();
+          A.toast("Charity dashboard refreshed from Supabase.");
+        }
+      });
+
+      document.getElementById("delivery-form").addEventListener("submit", async function (event) {
+        event.preventDefault();
+        var id = document.getElementById("delivery-donation").value;
+        var beneficiaries = Number(document.getElementById("beneficiaries").value || 0);
+        var proof = document.getElementById("proof-url").value.trim();
+        var row = donations.find(function (item) { return String(item.id) === String(id); });
+        if (!charity || !row || row.status !== "picked_up" || beneficiaries < 1) {
+          A.toast("Choose a picked-up donation and enter a beneficiary count.", "error");
+          return;
+        }
+
+        var button = document.getElementById("confirm-delivery");
+        button.disabled = true;
+        var delivery = await A.insertRow("deliveries", {
+          donation_id: row.id,
+          charity_id: charity.id,
+          beneficiaries_count: beneficiaries,
+          proof_image_url: proof || null,
+          delivered_at: new Date().toISOString()
+        });
+        if (!delivery.ok) {
+          A.reportError(delivery.error, "Delivery record");
+          button.disabled = false;
+          return;
+        }
+
+        if (!await setStatus(row, "delivered")) {
+          A.toast("Delivery saved, but the donation status could not be updated.", "error");
+          button.disabled = false;
+          return;
+        }
+
+        deliveries.push(delivery.row);
+        A.toast("Delivery confirmed for DN-" + String(row.id).padStart(4, "0") + ".");
+        event.target.reset();
+        renderAll();
+      });
+
+      A.init(["charity"]).then(async function () {
+        if (!A.isLive()) return;
+        await load();
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wafra | Business Admin</title>
+
+  <link rel="stylesheet" href="assets/css/admin.css">
+  <link rel="stylesheet" href="assets/css/site-chrome.css">
+  <style>
+    .dash-content.is-gated > :not(#approval-gate) { display: none !important; }
+    #approval-gate[hidden] { display: none !important; }
+    .gate-icon { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: #FBE1A5; color: #6B5417; margin-bottom: 18px; }
+    .gate-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+    .gate-icon.blocked { background: #FDEDF0; color: #A6283D; }
+    .gate-detail { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 18px 0 6px; }
+    .gate-detail span { font-size: 13px; color: #617064; }
+    .gate-detail strong { color: #1F2D24; }
+  </style>
+  <link rel="icon" type="image/png" href="assets/images/Wafra-Favicon.png">
+  <link rel="apple-touch-icon" href="assets/images/Wafra-Favicon.png">
+</head>
+<body>
+
+  <div id="site-header"></div>
+  <script src="assets/js/site-chrome.js"></script>
+
+  <main class="dash-page">
+    <div class="dash-container dash-content">
+
+      <section class="panel" id="approval-gate" hidden>
+        <div class="panel-head"><div><h2 class="panel-title" id="gate-title">Business application</h2><p class="panel-sub" id="gate-subtitle">Your application status.</p></div></div>
+        <div class="panel-body" id="approval-gate-body"></div>
+      </section>
+
+      <section class="dash-hero">
+        <div class="hero-copy">
+          <p class="eyebrow">PARTNER WORKSPACE</p>
+          <h1 class="display-title">Business dashboard</h1>
+          <p>Track incoming orders, move them through preparation, and keep your surplus menu stock accurate in Supabase.</p>
+          <p style="margin-top:12px"><span class="tag" id="biz-tag">Partner account</span></p>
+        </div>
+        <div class="hero-actions">
+          <a class="btn" href="#subscription-section">Subscription</a>
+          <a class="btn" href="business.html">Public business page</a>
+          <a class="btn solid" href="business_signup.html">Partner details</a>
+          <button class="btn" type="button" id="refresh-btn">Refresh data</button>
+        </div>
+      </section>
+
+      <nav class="dash-quicknav" aria-label="Jump to business workspace section">
+        <a href="#subscription-section">Subscription</a>
+        <a href="#surplus-section">Surplus Donations</a>
+        <a href="#orders-body">Incoming Orders</a>
+        <a href="#menu-section">Menu &amp; Stock</a>
+      </nav>
+
+      <div class="mode-banner" id="mode-banner" hidden></div>
+      <div id="sub-top-banner" hidden></div>
+
+      <section class="kpi-grid" id="kpi-grid" aria-label="Business key figures"></section>
+
+      <section class="panel" id="subscription-section" style="margin-bottom:22px">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Subscription</h2>
+            <p class="panel-sub">Track your free trial usage, manage your plan, and view billing history.</p>
+          </div>
+          <div class="actions" id="sub-header-badges"></div>
+        </div>
+        <div class="panel-body" id="subscription-body">
+          <div class="empty">Loading subscription details…</div>
+        </div>
+        <div class="panel-head">
+          <div>
+            <h3 class="panel-title" style="font-size:20px">Billing history</h3>
+            <p class="panel-sub">Initial plan payments and automatic simulated renewals.</p>
+          </div>
+          <span class="tag" id="sub-payments-count">0 payments</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Plan</th><th>Kind</th><th>Amount</th><th>Status</th></tr></thead>
+            <tbody id="sub-payments-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="split" id="surplus-section">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Surplus donations</h2>
+              <p class="panel-sub">Build a donation bulk from your menu and send it to Wafra's recommended charity or a charity you choose.</p>
+            </div>
+            <button class="btn solid" type="button" id="open-donate-picker">+ Add to donate</button>
+          </div>
+          <div class="panel-body" id="donation-bulk-body"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Surplus impact</h2>
+              <p class="panel-sub">Meals from your surplus donations once delivered to beneficiaries.</p>
+            </div>
+            <div class="actions" role="group" aria-label="Chart range">
+              <button class="filter-btn active" type="button" data-chart-view="month">This month</button>
+              <button class="filter-btn" type="button" data-chart-view="six_months">6 months</button>
+            </div>
+          </div>
+          <div class="panel-body" id="surplus-chart-body"></div>
+        </section>
+      </div>
+
+      <section class="panel" style="margin-bottom:22px">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Your surplus donations</h2>
+            <p class="panel-sub">Track every surplus batch from creation through charity delivery.</p>
+          </div>
+          <span class="tag" id="surplus-count">0 batches</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Donation</th><th>Charity</th><th>Items</th><th>Meals</th><th>Status</th><th>Updated</th></tr></thead>
+            <tbody id="surplus-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" style="margin-bottom:22px">
+        <div class="panel-head">
+          <div><h2 class="panel-title">Incoming orders</h2><p class="panel-sub">Complete confirmed customer orders or cancel them if unavailable.</p></div>
+          <span class="tag" id="confirmed-count">0 confirmed</span>
+        </div>
+        <div class="toolbar" role="group" aria-label="Filter business orders">
+          <button class="filter-btn active" type="button" data-filter="all">All</button>
+          <button class="filter-btn" type="button" data-filter="confirmed">Confirmed</button>
+          <button class="filter-btn" type="button" data-filter="completed">Completed</button>
+          <button class="filter-btn" type="button" data-filter="cancelled">Cancelled</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Placed</th><th>Action</th></tr></thead>
+            <tbody id="orders-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" style="margin-bottom:22px">
+        <div class="panel-head">
+          <div><h2 class="panel-title">Upload a menu item</h2><p class="panel-sub">Add the meal photo, name, price, stock and description. Use Edit in the menu table to update an item.</p></div>
+          <span class="tag" id="menu-form-mode">New item</span>
+        </div>
+        <form class="panel-body menu-form-grid" id="menu-form">
+          <div class="field">
+            <label for="menu-name">Meal name *</label>
+            <input id="menu-name" name="name" type="text" maxlength="120" required placeholder="e.g. Surplus vegetable bowls">
+          </div>
+          <div class="field">
+            <label for="menu-price">Price (EGP) *</label>
+            <input id="menu-price" name="price" type="number" min="0" step="0.01" required placeholder="25.00">
+          </div>
+          <div class="field">
+            <label for="menu-stock">Stock quantity</label>
+            <input id="menu-stock" name="stock" type="number" min="0" step="1" value="10">
+          </div>
+          <div class="field full">
+            <label for="menu-description">Description</label>
+            <textarea id="menu-description" name="description" maxlength="400" placeholder="Ingredients, portion size, pickup notes…"></textarea>
+          </div>
+          <div class="field full">
+            <label for="menu-photo">Meal photo (JPG, PNG or WEBP, max 5 MB)</label>
+            <div class="menu-photo-row">
+              <img class="menu-photo-preview" id="menu-photo-preview" alt="Selected meal" hidden loading="lazy">
+              <span class="menu-photo-empty" id="menu-photo-empty">No photo</span>
+              <div>
+                <div class="menu-photo-controls">
+                  <input id="menu-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp">
+                  <button class="btn small danger" id="menu-photo-cancel" type="button" hidden>Cancel photo</button>
+                </div>
+                <span class="menu-file-name" id="menu-photo-name">Optional — leave empty if no photo.</span>
+              </div>
+            </div>
+          </div>
+          <div class="field full">
+            <label style="display:flex;align-items:center;gap:8px"><input id="menu-available" name="available" type="checkbox" checked style="width:auto;min-height:auto"> Available to customers</label>
+          </div>
+          <div class="form-actions">
+            <button class="btn solid" id="menu-submit" type="submit">Upload menu item</button>
+            <button class="btn" id="menu-cancel" type="button" hidden>Cancel edit</button>
+          </div>
+        </form>
+      </section>
+
+      <div class="split" id="menu-section">
+        <section class="panel">
+          <div class="panel-head">
+            <div><h2 class="panel-title">Menu &amp; stock</h2><p class="panel-sub">Low-stock items are highlighted so you can restock in time.</p></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Photo</th><th>Item</th><th>Price</th><th>Stock</th><th>Available</th><th>Actions</th></tr></thead>
+              <tbody id="menu-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <aside class="panel">
+          <div class="panel-head">
+            <div><h2 class="panel-title">Partner profile</h2><p class="panel-sub">Details loaded from your Supabase partner record.</p></div>
+            <button class="btn small" type="button" id="edit-partner-btn" hidden>Edit profile</button>
+          </div>
+          <div class="panel-body">
+            <div class="health-list" id="partner-profile"></div>
+            <form class="partner-edit-form" id="partner-edit-form" hidden>
+              <div class="field">
+                <label for="partner-logo">Business logo / icon (JPG, PNG or WEBP, max 5 MB)</label>
+                <div class="menu-photo-row">
+                  <img class="menu-photo-preview" id="partner-logo-preview" alt="Business logo" hidden loading="lazy">
+                  <span class="menu-photo-empty" id="partner-logo-empty">No logo</span>
+                  <div>
+                    <div class="menu-photo-controls">
+                      <input id="partner-logo" name="logo" type="file" accept="image/jpeg,image/png,image/webp">
+                      <button class="btn small danger" id="partner-logo-cancel" type="button" hidden>Cancel photo</button>
+                    </div>
+                    <span class="menu-file-name" id="partner-logo-name">Optional — shown on Explore Meals.</span>
+                  </div>
+                </div>
+              </div>
+              <div class="field">
+                <label for="partner-phone">Business phone</label>
+                <input id="partner-phone" name="business_phone" type="tel" maxlength="40" placeholder="e.g. 01012345678">
+              </div>
+              <div class="field">
+                <label for="partner-email">Business email</label>
+                <input id="partner-email" name="business_email" type="email" maxlength="120" placeholder="orders@business.com">
+              </div>
+              <div class="field">
+                <label for="partner-address">Address</label>
+                <input id="partner-address" name="address" type="text" maxlength="250" placeholder="Street, building, area">
+              </div>
+              <div class="field">
+                <label for="partner-description">Description</label>
+                <textarea id="partner-description" name="description" maxlength="400" placeholder="Short overview of your business and meals…"></textarea>
+              </div>
+              <div class="form-actions">
+                <button class="btn solid" id="partner-save-btn" type="submit">Save profile</button>
+                <button class="btn" id="partner-cancel-btn" type="button">Cancel</button>
+              </div>
+            </form>
+          </div>
+          <div class="panel-head"><div><h2 class="panel-title">Kitchen flow</h2><p class="panel-sub">Share of orders still awaiting handover.</p></div></div>
+          <div class="panel-body" id="kitchen-flow"></div>
+          <div class="panel-head"><div><h2 class="panel-title">Recent activity</h2><p class="panel-sub">Newest orders first.</p></div></div>
+          <div class="panel-body"><div class="activity-list" id="activity-list"></div></div>
+        </aside>
+      </div>
+
+    </div>
+  </main>
+
+  <dialog class="dialog-box" id="donate-picker-dialog" aria-labelledby="picker-title">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow">DONATION BULK</p>
+        <h2 id="picker-title">Add meals from your menu</h2>
+      </div>
+      <button class="btn" type="button" id="picker-close">Close</button>
+    </div>
+    <div class="dialog-body">
+      <div class="field">
+        <label for="picker-search">Search your menu</label>
+        <input id="picker-search" type="search" placeholder="Filter by meal name…">
+      </div>
+      <div class="picker-list" id="picker-list"></div>
+    </div>
+    <div class="dialog-foot">
+      <span class="muted" id="picker-summary">0 meals selected</span>
+      <button class="btn solid" type="button" id="picker-done">Done</button>
+    </div>
+  </dialog>
+
+  <dialog class="dialog-box" id="donate-submit-dialog" aria-labelledby="donate-submit-title">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow">DONATE SURPLUS</p>
+        <h2 id="donate-submit-title">Choose a charity</h2>
+      </div>
+      <button class="btn" type="button" id="donate-submit-close">Close</button>
+    </div>
+    <form id="donate-submit-form">
+      <div class="dialog-body">
+        <div class="charity-choices">
+          <label class="charity-option" id="recommended-charity-option">
+            <input type="radio" name="charity_mode" value="recommended" checked>
+            <div>
+              <strong id="recommended-charity-title">Recommended by Wafra</strong>
+              <span id="recommended-charity-sub">Send directly to Wafra's recommended charity for your area.</span>
+            </div>
+          </label>
+          <label class="charity-option">
+            <input type="radio" name="charity_mode" value="specific">
+            <div>
+              <strong>Choose a specific charity</strong>
+              <span>Send this donation request directly to one verified charity.</span>
+            </div>
+          </label>
+        </div>
+        <div class="field" id="specific-charity-wrap" hidden>
+          <label for="donate-charity-select">Verified charity</label>
+          <select id="donate-charity-select"></select>
+        </div>
+        <div class="mode-banner live" id="donate-summary-box" style="margin-bottom:0"></div>
+      </div>
+      <div class="dialog-foot">
+        <button class="btn" type="button" id="donate-submit-cancel">Back</button>
+        <button class="btn solid" type="submit" id="confirm-donate-btn">Confirm &amp; donate surplus</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog-box" id="sub-card-dialog" aria-labelledby="sub-card-title">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow">SUBSCRIPTION PAYMENT</p>
+        <h2 id="sub-card-title">Subscribe with demo card</h2>
+      </div>
+      <button class="btn" type="button" id="sub-card-close">Close</button>
+    </div>
+    <form id="sub-card-form" autocomplete="off" novalidate>
+      <div class="dialog-body">
+        <div class="sub-card-demo-note" role="note">Demo card, no real money. Only card brand, last 4 digits, and expiry date are stored — your card number and CVC are never saved or sent.</div>
+        <div class="sub-card-summary" id="sub-card-summary"></div>
+        <div class="sub-card-error" id="sub-card-error" role="alert" hidden></div>
+
+        <div class="sub-card-grid">
+          <div class="field full">
+            <label for="sub-cc-name">Cardholder name *</label>
+            <input id="sub-cc-name" type="text" maxlength="80" autocomplete="off" placeholder="Name on card" required>
+          </div>
+          <div class="field full">
+            <label for="sub-cc-number" style="display:flex;justify-content:space-between;align-items:center">
+              <span>Card number *</span>
+              <span class="tag" id="sub-cc-brand" style="padding:2px 9px;font-size:11px">Visa · Mastercard</span>
+            </label>
+            <input id="sub-cc-number" type="text" inputmode="numeric" maxlength="23" autocomplete="off" placeholder="4242 4242 4242 4242" required>
+          </div>
+          <div class="field">
+            <label for="sub-cc-expiry">Expiry (MM / YY) *</label>
+            <input id="sub-cc-expiry" type="text" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="12 / 28" required>
+          </div>
+          <div class="field">
+            <label for="sub-cc-cvc">CVC *</label>
+            <input id="sub-cc-cvc" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="123" required>
+          </div>
+        </div>
+
+        <label class="sub-switch" style="margin-top:6px">
+          <input type="checkbox" id="sub-cc-autorenew" checked>
+          <span>Auto-renew automatically using this saved demo card</span>
+        </label>
+      </div>
+      <div class="dialog-foot">
+        <button class="btn" type="button" id="sub-card-cancel">Cancel</button>
+        <button class="btn solid" type="submit" id="sub-card-submit">Submit subscription</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/js/supabase-client.js"></script>
+  <script src="assets/js/admin-common.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var A = window.WafraAdmin;
+      var partner = null;
+      var menu = [];
+      var orders = [];
+      var charities = [];
+      var recommendedCharities = [];
+      var donations = [];
+      var donationBulk = [];
+      var deductStock = true;
+      var chartView = "month";
+      var directory = {};
+      var filter = "all";
+      var editingMenuId = null;
+      var editingImagePath = null;
+      var removeExistingPhoto = false;
+      var photoPreviewObjectUrl = null;
+      var editingPartner = false;
+      var removePartnerLogo = false;
+      var partnerLogoObjectUrl = null;
+      var editingPartnerLogoPath = null;
+      var menuActivity = [];
+      var subPlans = [];
+      var subscription = null;
+      var subPayments = [];
+      var proApps = [];
+      var subUsage = { paid_orders: 0, paid_sales_egp: 0, surplus_meals_3m: 0, orders_left: 50, egp_left: 5000 };
+      var proDiscountPct = 0;
+      var subBillingPeriod = "month";
+      var selectedSubPlanCode = null;
+      var subIdempotencyKey = null;
+      var MENU_BUCKET = "menu-images";
+      var VISIBLE_ORDER_STATUSES = ["confirmed", "completed", "cancelled"];
+
+      function itemNames(order) {
+        var items = order.order_items || [];
+        if (!items.length) return "See order items";
+        return items.map(function (item) {
+          var found = menu.find(function (row) { return String(row.id) === String(item.menu_item_id); });
+          return (item.quantity || 1) + " × " + (found ? found.name : "Menu item #" + item.menu_item_id);
+        }).join(", ");
+      }
+
+      function menuHasOrder(order) {
+        var ids = menu.map(function (row) { return String(row.id); });
+        return (order.order_items || []).some(function (item) { return ids.indexOf(String(item.menu_item_id)) !== -1; })
+          || (partner && String(order.partner_id) === String(partner.id));
+      }
+
+      function storagePathFromUrl(url) {
+        if (!url) return null;
+        var marker = "/storage/v1/object/public/" + MENU_BUCKET + "/";
+        var at = String(url).indexOf(marker);
+        return at === -1 ? null : decodeURIComponent(String(url).slice(at + marker.length));
+      }
+
+      async function loadPartnerRow() {
+        var result = await A.fetchRows(
+          "partners",
+          "id,user_id,business_name,business_type,business_category,business_phone,business_email,address,city,description,license_number,license_authority,license_issue_date,license_expiry_date,legal_name,registration_number,tax_number,registration_date,legal_structure,owner_position,logo_url,is_verified,reviewed_at,review_note",
+          { user_id: A.state.profile && A.state.profile.id }
+        );
+        if (result.error) { A.reportError(result.error, "Partner lookup"); return null; }
+        return result.rows[0] || null;
+      }
+
+      function showGate(title, subtitle, markup, blocked) {
+        var gate = document.getElementById("approval-gate");
+        document.getElementById("gate-title").textContent = title;
+        document.getElementById("gate-subtitle").textContent = subtitle;
+        document.getElementById("approval-gate-body").innerHTML = markup;
+        gate.hidden = false;
+        document.querySelector(".dash-content").classList.add("is-gated");
+        var icon = gate.querySelector(".gate-icon");
+        if (icon && blocked) icon.classList.add("blocked");
+      }
+
+      function hideGate() {
+        document.getElementById("approval-gate").hidden = true;
+        document.querySelector(".dash-content").classList.remove("is-gated");
+      }
+
+      function gateMarkup(row, rejected) {
+        var submitted = A.dateLabel(A.state.profile && A.state.profile.created_at);
+        var html = '<div class="gate-icon" aria-hidden="true">' + (rejected
+          ? '<svg viewBox="0 0 24 24"><path d="m10.29 3.86-8.2 14.2A2 2 0 0 0 3.82 21h16.36a2 2 0 0 0 1.73-2.94l-8.2-14.2a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>'
+          : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>') + "</div>";
+        html += "<p>" + (rejected
+          ? "The Wafra team could not approve this application yet. Review their note below and contact support if you need help."
+          : "Wafra reviews every business before it can publish meals or receive orders. Your dashboard will unlock once our team approves your application.") + "</p>";
+        html += '<div class="gate-detail">' +
+          "<span>Business <strong>" + A.esc(row.business_name || "your business") + "</strong></span>" +
+          "<span>Submitted <strong>" + A.esc(submitted) + "</strong></span>" +
+          "<span>Status <strong>" + (rejected ? "Needs attention" : "Pending review") + "</strong></span>" +
+          "</div>";
+        if (rejected && row.review_note) {
+          html += '<p style="padding:14px 16px;border-radius:12px;background:#FDEDF0;color:#A6283D">' + A.esc(row.review_note) + "</p>";
+        }
+        html += '<div class="form-actions">' +
+          '<button class="btn solid" id="gate-check" type="button">Check status</button>' +
+          '<a class="btn" href="business-pending.html">Application details</a>' +
+          '<button class="btn danger" id="gate-signout" type="button">Sign out</button>' +
+          "</div>";
+        return html;
+      }
+
+      function showGateForPartner() {
+        var rejected = !!partner.reviewed_at;
+        showGate(
+          rejected ? "Your application needs attention" : "Your business account is pending approval",
+          rejected ? "Review the note from the Wafra team." : "Your dashboard unlocks after Wafra approves your business.",
+          gateMarkup(partner, rejected),
+          rejected
+        );
+      }
+
+      async function checkGate() {
+        var button = document.getElementById("gate-check");
+        if (button) button.disabled = true;
+        var fresh = await loadPartnerRow();
+        if (!fresh) {
+          A.toast("No business profile is linked to this account.", true);
+          if (button) button.disabled = false;
+          return;
+        }
+        partner = fresh;
+        if (partner.is_verified) {
+          hideGate();
+          await load();
+          renderAll();
+          A.toast("Your business is approved. Dashboard unlocked.");
+          return;
+        }
+        showGateForPartner();
+        A.toast(partner.reviewed_at ? "Your application still needs attention." : "Your application is still pending review.");
+      }
+
+      function donationMealTotal(donation) {
+        return (donation.donation_items || []).reduce(function (sum, item) {
+          return sum + Number(item.quantity || 0);
+        }, 0);
+      }
+
+      function donationDeliveredDate(donation) {
+        var delivery = A.asList(donation.deliveries)[0];
+        return (delivery && delivery.delivered_at) || donation.created_at;
+      }
+
+      function donationItemNames(donation) {
+        var items = donation.donation_items || [];
+        if (!items.length) return "—";
+        return items.map(function (item) {
+          var embedded = item.menu_items;
+          var first = Array.isArray(embedded) ? embedded[0] : embedded;
+          var found = first || menu.find(function (row) { return String(row.id) === String(item.menu_item_id); });
+          return (item.quantity || 1) + " × " + (found ? found.name : "Menu item #" + item.menu_item_id);
+        }).join(", ");
+      }
+
+      function deliveredThisMonthTotals() {
+        var now = new Date();
+        var y = now.getFullYear();
+        var m = now.getMonth();
+        var meals = 0;
+        var batches = 0;
+        donations.forEach(function (row) {
+          if (row.status !== "delivered") return;
+          var dt = new Date(donationDeliveredDate(row));
+          if (!isNaN(dt.getTime()) && dt.getFullYear() === y && dt.getMonth() === m) {
+            meals += donationMealTotal(row);
+            batches += 1;
+          }
+        });
+        return { meals: meals, batches: batches };
+      }
+
+      function bulkEntryFor(menuId) {
+        return donationBulk.find(function (item) { return String(item.menu_item_id) === String(menuId); }) || null;
+      }
+
+      function setBulkQuantity(menuId, qty) {
+        var item = menu.find(function (row) { return String(row.id) === String(menuId); });
+        if (!item) return;
+        var next = Math.max(0, Math.round(Number(qty || 0)));
+        var existing = bulkEntryFor(menuId);
+        if (next === 0) {
+          donationBulk = donationBulk.filter(function (row) { return String(row.menu_item_id) !== String(menuId); });
+          return;
+        }
+        if (deductStock && next > Number(item.stock_quantity || 0)) {
+          A.toast("Only " + Number(item.stock_quantity || 0) + " in stock for " + item.name + ".", "error");
+          return;
+        }
+        if (existing) existing.quantity = next;
+        else donationBulk.push({ menu_item_id: item.id, quantity: next });
+      }
+
+      function validateBulkStock() {
+        if (!deductStock) return [];
+        var issues = [];
+        donationBulk.forEach(function (entry) {
+          var item = menu.find(function (row) { return String(row.id) === String(entry.menu_item_id); });
+          var available = Number(item ? item.stock_quantity : 0);
+          if (!item || entry.quantity > available) {
+            issues.push((item ? item.name : "Item #" + entry.menu_item_id) + " (need " + entry.quantity + ", stock " + available + ")");
+          }
+        });
+        return issues;
+      }
+
+      async function load() {
+        menu = [];
+        orders = [];
+        charities = [];
+        recommendedCharities = [];
+        donations = [];
+        subPlans = [];
+        subscription = null;
+        subPayments = [];
+        proApps = [];
+        subUsage = { paid_orders: 0, paid_sales_egp: 0, surplus_meals_3m: 0, orders_left: 50, egp_left: 5000 };
+        proDiscountPct = 0;
+        if (!partner) return;
+
+        var results = await Promise.all([
+          A.fetchRows("menu_items", "id,partner_id,name,description,price,stock_quantity,is_available,image_url", { partner_id: partner.id }),
+          A.fetchRows("orders", "id,customer_id,partner_id,order_type,status,total_amount,created_at,order_items(quantity,unit_price,menu_item_id),payments(status,amount)", null),
+          A.fetchRows("charities", "id,name,city", { is_verified: true }),
+          A.fetchRows("donations", "id,donor_user_id,donor_type,partner_id,charity_id,order_id,forwarded_from_id,status,created_at,donation_items(quantity,menu_item_id,menu_items(name)),deliveries(delivered_at,beneficiaries_count)", { partner_id: partner.id, donor_type: "partner" }),
+          A.callRpc("wafra_get_recommended_charities"),
+          A.fetchRows("subscription_plans", "code,tier,period,price_egp,is_active", { is_active: true }),
+          A.fetchRows("business_subscriptions", "partner_id,status,plan_code,counting_from,ceiling_reached_at,grace_ends_at,current_period_start,current_period_end,auto_renew,card_brand,card_last4,card_exp_month,card_exp_year,pro_discount_percent,created_at,updated_at", { partner_id: partner.id }),
+          A.fetchRows("subscription_payments", "id,partner_id,plan_code,kind,base_price_egp,discount_percent,amount_egp,status,method,card_brand,card_last4,card_exp_month,card_exp_year,period_start,period_end,confirmed_at,note,requested_auto_renew,created_at", { partner_id: partner.id }),
+          A.fetchRows("pro_applications", "id,partner_id,status,message,surplus_meals_3m,reviewed_at,review_note,campaign_status,created_at", { partner_id: partner.id }),
+          A.callRpc("wafra_partner_usage", { p_partner_id: partner.id }),
+          A.callRpc("wafra_pro_discount", { p_partner_id: partner.id })
+        ]);
+
+        if (results[0].error) A.reportError(results[0].error, "Menu load");
+        else menu = results[0].rows;
+
+        if (results[1].error) A.reportError(results[1].error, "Orders load");
+        else orders = (results[1].rows || []).filter(function (row) {
+          return menuHasOrder(row) && VISIBLE_ORDER_STATUSES.indexOf(row.status) !== -1;
+        });
+
+        if (results[2].error) A.reportError(results[2].error, "Charities load");
+        else charities = results[2].rows;
+
+        if (results[3].error) A.reportError(results[3].error, "Surplus donations load");
+        else donations = results[3].rows;
+
+        recommendedCharities = (results[4] && results[4].ok && Array.isArray(results[4].data)) ? results[4].data : [];
+
+        if (results[5].error) A.reportError(results[5].error, "Subscription plans load");
+        else subPlans = results[5].rows;
+
+        if (results[6].error) A.reportError(results[6].error, "Subscription status load");
+        else subscription = results[6].rows[0] || null;
+
+        if (results[7].error) A.reportError(results[7].error, "Billing history load");
+        else subPayments = results[7].rows.slice().sort(function (a, b) {
+          return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+        });
+
+        if (results[8].error) A.reportError(results[8].error, "Pro applications load");
+        else proApps = results[8].rows.slice().sort(function (a, b) {
+          return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+        });
+
+        if (results[9] && results[9].ok) {
+          var usageRow = Array.isArray(results[9].data) ? results[9].data[0] : results[9].data;
+          if (usageRow) {
+            subUsage = {
+              paid_orders: Number(usageRow.paid_orders || 0),
+              paid_sales_egp: Number(usageRow.paid_sales_egp || 0),
+              surplus_meals_3m: Number(usageRow.surplus_meals_3m || 0),
+              orders_left: Number(usageRow.orders_left != null ? usageRow.orders_left : 50),
+              egp_left: Number(usageRow.egp_left != null ? usageRow.egp_left : 5000)
+            };
+          }
+        }
+
+        if (results[10] && results[10].ok && results[10].data != null) {
+          proDiscountPct = Number(results[10].data || 0);
+        }
+
+        donationBulk = donationBulk.filter(function (entry) {
+          return menu.some(function (row) { return String(row.id) === String(entry.menu_item_id); });
+        });
+
+        var ids = orders.map(function (row) { return row.customer_id; });
+        directory = await A.directory(ids.filter(Boolean));
+      }
+
+      function renderKpis() {
+        var confirmedCount = orders.filter(function (row) { return row.status === "confirmed"; }).length;
+        var completedCount = orders.filter(function (row) { return row.status === "completed"; }).length;
+        var cancelledCount = orders.filter(function (row) { return row.status === "cancelled"; }).length;
+        var paidValue = 0;
+        orders.forEach(function (order) {
+          A.asList(order.payments).forEach(function (payment) {
+            if (payment.status === "paid") paidValue += Number(payment.amount || order.total_amount || 0);
+          });
+        });
+        var lowStock = menu.filter(function (row) { return Number(row.stock_quantity || 0) <= 3; }).length;
+        var monthly = deliveredThisMonthTotals();
+
+        A.setKpis([
+          { label: "Confirmed orders", value: confirmedCount, note: "Ready for handover", accent: true },
+          { label: "Completed", value: completedCount, note: "Handed to customer" },
+          { label: "Cancelled", value: cancelledCount, note: "Cancelled orders" },
+          { label: "Paid order value", value: A.money(paidValue), note: "From payment records" },
+          { label: "Meals donated this month", value: monthly.meals, note: monthly.batches + " delivered surplus batch" + (monthly.batches === 1 ? "" : "es") },
+          { label: "Low stock", value: lowStock, note: "3 items or fewer" }
+        ]);
+      }
+
+      function renderDonationBulk() {
+        var box = document.getElementById("donation-bulk-body");
+        if (!box) return;
+        if (!partner) {
+          box.innerHTML = '<div class="bulk-empty">Complete business signup to donate surplus meals.</div>';
+          return;
+        }
+        var totalMeals = donationBulk.reduce(function (sum, entry) { return sum + Number(entry.quantity || 0); }, 0);
+        var listHtml = donationBulk.length ? '<div class="bulk-list">' + donationBulk.map(function (entry) {
+          var item = menu.find(function (row) { return String(row.id) === String(entry.menu_item_id); });
+          if (!item) return "";
+          var stock = Number(item.stock_quantity || 0);
+          var overStock = deductStock && entry.quantity > stock;
+          var thumb = item.image_url
+            ? '<img class="menu-thumb" src="' + A.esc(item.image_url) + '" alt="' + A.esc(item.name) + '" loading="lazy">'
+            : '<span class="menu-thumb-empty">No photo</span>';
+          return '<div class="bulk-row">' +
+            '<div class="bulk-item">' + thumb + '<div class="bulk-meta">' +
+              '<b>' + A.esc(item.name) + ' <span class="badge ' + (item.is_available ? "approved" : "pending") + '">' + (item.is_available ? "Available" : "Paused") + '</span></b>' +
+              '<small' + (overStock ? ' style="color:#A6283D;font-weight:700"' : "") + '>Menu stock: ' + stock + (overStock ? " (exceeds stock)" : "") + '</small>' +
+            '</div></div>' +
+            '<div class="actions">' +
+              '<span class="stock-control">' +
+                '<button type="button" data-bulk-delta="-1" data-menu-id="' + item.id + '" aria-label="Decrease quantity">−</button>' +
+                '<b>' + entry.quantity + '</b>' +
+                '<button type="button" data-bulk-delta="1" data-menu-id="' + item.id + '" aria-label="Increase quantity">+</button>' +
+              '</span>' +
+              '<button class="btn small danger" type="button" data-bulk-remove="' + item.id + '">Remove</button>' +
+            '</div></div>';
+        }).join("") + '</div>' : '<div class="bulk-empty">No items in your donation bulk yet. Click <strong>+ Add to donate</strong> to choose meals from your menu.</div>';
+
+        var stockIssues = validateBulkStock();
+        var warningHtml = stockIssues.length
+          ? '<p style="margin-top:12px;color:#A6283D;font-size:12.5px;font-weight:600">Insufficient menu stock for: ' + A.esc(stockIssues.join(", ")) + ". Uncheck stock deduction or lower quantities.</p>"
+          : "";
+
+        box.innerHTML = listHtml + warningHtml +
+          '<div class="bulk-footer">' +
+            '<label class="stock-toggle"><input type="checkbox" id="deduct-stock-toggle"' + (deductStock ? " checked" : "") + '> Deduct donated quantities from menu stock</label>' +
+            '<div class="actions">' +
+              '<span class="tag">' + totalMeals + ' meal' + (totalMeals === 1 ? "" : "s") + ' in bulk</span>' +
+              (donationBulk.length ? '<button class="btn small" type="button" id="clear-bulk-btn">Clear</button>' : "") +
+              '<button class="btn solid" type="button" id="open-donate-submit"' + (!donationBulk.length || stockIssues.length ? " disabled" : "") + '>Donate surplus</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      function renderPickerList() {
+        var list = document.getElementById("picker-list");
+        var summary = document.getElementById("picker-summary");
+        if (!list) return;
+        var q = (document.getElementById("picker-search").value || "").trim().toLowerCase();
+        var rows = menu.filter(function (row) {
+          return !q || String(row.name || "").toLowerCase().indexOf(q) !== -1;
+        });
+
+        var totalMeals = donationBulk.reduce(function (sum, entry) { return sum + Number(entry.quantity || 0); }, 0);
+        if (summary) summary.textContent = donationBulk.length + " item" + (donationBulk.length === 1 ? "" : "s") + " (" + totalMeals + " meal" + (totalMeals === 1 ? "" : "s") + ") in bulk";
+
+        if (!rows.length) {
+          list.innerHTML = '<div class="bulk-empty">' + (menu.length ? "No menu items match your search." : "Upload menu items first so you can donate surplus meals.") + "</div>";
+          return;
+        }
+
+        list.innerHTML = rows.map(function (item) {
+          var existing = bulkEntryFor(item.id);
+          var qty = existing ? existing.quantity : 0;
+          var stock = Number(item.stock_quantity || 0);
+          var thumb = item.image_url
+            ? '<img class="menu-thumb" src="' + A.esc(item.image_url) + '" alt="' + A.esc(item.name) + '" loading="lazy">'
+            : '<span class="menu-thumb-empty">No photo</span>';
+          var control = qty > 0
+            ? '<span class="stock-control">' +
+                '<button type="button" data-bulk-delta="-1" data-menu-id="' + item.id + '" aria-label="Decrease quantity">−</button>' +
+                '<b>' + qty + '</b>' +
+                '<button type="button" data-bulk-delta="1" data-menu-id="' + item.id + '" aria-label="Increase quantity">+</button>' +
+              '</span>'
+            : '<button class="btn small solid" type="button" data-bulk-add="' + item.id + '"' + (deductStock && stock < 1 ? " disabled" : "") + '>+ Add</button>';
+
+          return '<div class="picker-row">' +
+            '<div class="picker-item">' + thumb + '<div class="picker-meta">' +
+              '<b>' + A.esc(item.name) + ' <span class="badge ' + (item.is_available ? "approved" : "pending") + '">' + (item.is_available ? "Available" : "Paused") + '</span></b>' +
+              '<small>Stock: ' + stock + ' · ' + A.money(item.price) + '</small>' +
+            '</div></div>' +
+            control +
+          '</div>';
+        }).join("");
+      }
+
+      function renderSurplusChart() {
+        var box = document.getElementById("surplus-chart-body");
+        if (!box) return;
+        var delivered = donations.filter(function (row) { return row.status === "delivered"; });
+        var monthly = deliveredThisMonthTotals();
+        var now = new Date();
+        var monthLabel = now.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+        var buckets = [];
+
+        if (chartView === "month") {
+          var y = now.getFullYear();
+          var m = now.getMonth();
+          var currentWeek = Math.min(3, Math.floor((now.getDate() - 1) / 7));
+          var labels = ["Wk 1 (1–7)", "Wk 2 (8–14)", "Wk 3 (15–21)", "Wk 4 (22+)"];
+          buckets = labels.map(function (label, idx) {
+            return { label: label, value: 0, current: idx === currentWeek };
+          });
+          delivered.forEach(function (row) {
+            var dt = new Date(donationDeliveredDate(row));
+            if (!isNaN(dt.getTime()) && dt.getFullYear() === y && dt.getMonth() === m) {
+              var wk = Math.min(3, Math.floor((dt.getDate() - 1) / 7));
+              buckets[wk].value += donationMealTotal(row);
+            }
+          });
+        } else {
+          for (var offset = 5; offset >= 0; offset--) {
+            var d = new Date(now.getFullYear(), now.getMonth() - offset, 1);
+            buckets.push({
+              year: d.getFullYear(),
+              month: d.getMonth(),
+              label: d.toLocaleDateString("en-US", { month: "short" }),
+              value: 0,
+              current: offset === 0
+            });
+          }
+          delivered.forEach(function (row) {
+            var dt = new Date(donationDeliveredDate(row));
+            if (isNaN(dt.getTime())) return;
+            var match = buckets.find(function (b) { return b.year === dt.getFullYear() && b.month === dt.getMonth(); });
+            if (match) match.value += donationMealTotal(row);
+          });
+        }
+
+        var maxVal = buckets.reduce(function (m, b) { return Math.max(m, b.value); }, 0) || 1;
+        var barsHtml = buckets.map(function (b) {
+          var pct = b.value > 0 ? Math.max(8, Math.round((b.value / maxVal) * 100)) : 0;
+          return '<div class="bar-col' + (b.current ? " is-current" : "") + '" title="' + A.esc(b.label + ": " + b.value + " meals") + '">' +
+            '<span class="bar-value">' + b.value + '</span>' +
+            '<div class="bar-track"><div class="bar-fill" style="height:' + pct + '%"></div></div>' +
+            '<span class="bar-label">' + A.esc(b.label) + '</span>' +
+          '</div>';
+        }).join("");
+
+        box.innerHTML = '<div class="chart-summary">' +
+            '<div><span class="chart-figure">' + monthly.meals + ' meals</span></div>' +
+            '<span class="chart-caption">Delivered in ' + A.esc(monthLabel) + ' (' + monthly.batches + ' batch' + (monthly.batches === 1 ? "" : "es") + ')</span>' +
+          '</div>' +
+          '<div class="bar-chart" role="img" aria-label="Delivered surplus meals bar chart">' + barsHtml + '</div>' +
+          '<p class="panel-sub" style="margin-top:10px">Counts only your business surplus batches once marked delivered by a charity.</p>';
+      }
+
+      function renderSurplusHistory() {
+        var body = document.getElementById("surplus-body");
+        var countTag = document.getElementById("surplus-count");
+        if (countTag) countTag.textContent = donations.length + " batch" + (donations.length === 1 ? "" : "es");
+        if (!body) return;
+        if (!donations.length) {
+          body.innerHTML = A.emptyRow(6, partner ? "No surplus donations yet. Use \"+ Add to donate\" above to create your first batch." : "Complete business signup to view your donations.");
+          return;
+        }
+        var sorted = donations.slice().sort(function (a, b) {
+          return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+        });
+        body.innerHTML = sorted.map(function (row) {
+          var charity = charities.find(function (c) { return String(c.id) === String(row.charity_id); });
+          var charityCell = row.charity_id
+            ? A.esc(charity ? charity.name : ("Charity #" + row.charity_id)) + (charity && charity.city ? '<span class="cell-sub">' + A.esc(charity.city) + "</span>" : "")
+            : '<span class="badge open">Open to all</span><span class="cell-sub">Waiting for charity or Wafra</span>';
+          var meals = donationMealTotal(row);
+          var dateText = row.status === "delivered"
+            ? "Delivered " + A.dateLabel(donationDeliveredDate(row))
+            : A.timeAgo(row.created_at);
+          return `<tr>
+            <td class="cell-title">DN-${String(row.id).padStart(4, "0")}</td>
+            <td>${charityCell}</td>
+            <td>${A.esc(donationItemNames(row))}</td>
+            <td><strong>${meals}</strong></td>
+            <td>${A.badge(row.status)}</td>
+            <td>${A.esc(dateText)}</td>
+          </tr>`;
+        }).join("");
+      }
+
+      function recommendedCharityForPartner() {
+        var normCity = partner && partner.city ? A.normalizeLocation(partner.city) : "";
+        if (!normCity) return null;
+        return recommendedCharities.find(function (rc) {
+          return A.normalizeLocation(rc.location || rc.location_key) === normCity;
+        }) || null;
+      }
+
+      function openDonateSubmitDialog() {
+        if (!donationBulk.length) {
+          A.toast("Add at least one meal to your donation bulk first.", "error");
+          return;
+        }
+        var issues = validateBulkStock();
+        if (issues.length) {
+          A.toast("Insufficient stock for: " + issues.join(", "), "error");
+          return;
+        }
+        var partnerNormCity = partner && partner.city ? A.normalizeLocation(partner.city) : "";
+        var sortedCharities = charities.slice().sort(function (a, b) {
+          var aSame = partnerNormCity && A.normalizeLocation(a.city) === partnerNormCity ? 1 : 0;
+          var bSame = partnerNormCity && A.normalizeLocation(b.city) === partnerNormCity ? 1 : 0;
+          if (aSame !== bSame) return bSame - aSame;
+          return String(a.name || "").localeCompare(String(b.name || ""));
+        });
+        var select = document.getElementById("donate-charity-select");
+        select.innerHTML = sortedCharities.length
+          ? '<option value="">Choose a verified charity…</option>' + sortedCharities.map(function (c) {
+              return '<option value="' + c.id + '">' + A.esc(c.name) + (c.city ? " · " + A.esc(c.city) : "") + "</option>";
+            }).join("")
+          : '<option value="">No verified charities available yet</option>';
+
+        var rec = recommendedCharityForPartner();
+        var recRadio = document.querySelector('input[name="charity_mode"][value="recommended"]');
+        var specificRadio = document.querySelector('input[name="charity_mode"][value="specific"]');
+        var recOption = document.getElementById("recommended-charity-option");
+        var recTitle = document.getElementById("recommended-charity-title");
+        var recSub = document.getElementById("recommended-charity-sub");
+
+        if (rec) {
+          if (recRadio) { recRadio.disabled = false; recRadio.checked = true; }
+          if (recOption) recOption.classList.remove("is-disabled");
+          if (recTitle) recTitle.textContent = "Recommended by Wafra: " + rec.charity_name;
+          if (recSub) recSub.textContent = "Area match (" + (rec.charity_city || rec.location) + ") — your surplus batch will go directly to this charity.";
+          document.getElementById("specific-charity-wrap").hidden = true;
+        } else {
+          if (recRadio) { recRadio.checked = false; recRadio.disabled = true; }
+          if (specificRadio) specificRadio.checked = true;
+          if (recOption) recOption.classList.add("is-disabled");
+          if (recTitle) recTitle.textContent = "Recommended by Wafra (unavailable)";
+          if (recSub) recSub.textContent = "No recommended charity is set for " + (partner && partner.city ? partner.city : "your area") + " yet — please choose a specific charity below.";
+          document.getElementById("specific-charity-wrap").hidden = false;
+        }
+
+        var totalMeals = donationBulk.reduce(function (sum, entry) { return sum + Number(entry.quantity || 0); }, 0);
+        document.getElementById("donate-summary-box").innerHTML =
+          "<strong>" + totalMeals + " meal" + (totalMeals === 1 ? "" : "s") + "</strong> across " +
+          donationBulk.length + " menu item" + (donationBulk.length === 1 ? "" : "s") + " · " +
+          (deductStock ? "Menu stock will be deducted." : "Menu stock will stay unchanged.");
+
+        var dialog = document.getElementById("donate-submit-dialog");
+        if (typeof dialog.showModal === "function") dialog.showModal();
+        else dialog.setAttribute("open", "");
+      }
+
+      function renderOrders() {
+        var body = document.getElementById("orders-body");
+        var rows = orders.filter(function (row) { return filter === "all" || row.status === filter; });
+        var confirmedCount = orders.filter(function (row) { return row.status === "confirmed"; }).length;
+        document.getElementById("confirmed-count").textContent = confirmedCount + " confirmed";
+
+        if (!rows.length) { body.innerHTML = A.emptyRow(7, partner ? "No orders in this view." : "Complete business signup to see your orders."); return; }
+
+        body.innerHTML = rows.map(function (row) {
+          var action = row.status === "confirmed"
+            ? '<div class="actions">' +
+                '<button class="btn small solid" type="button" data-order-status="completed" data-id="' + row.id + '">Complete</button>' +
+                '<button class="btn small danger" type="button" data-order-status="cancelled" data-id="' + row.id + '">Cancel</button>' +
+              "</div>"
+            : '<span class="muted">' + A.esc(row.status) + "</span>";
+          var customer = directory[String(row.customer_id)];
+          return `<tr>
+            <td class="cell-title">WF-${String(row.id).padStart(4, "0")}</td>
+            <td>${A.esc(customer ? (customer.name || customer.email) : "Customer")}<span class="cell-sub">${A.esc(row.customer_id ? String(row.customer_id).slice(0, 8) : "—")}</span></td>
+            <td>${A.esc(itemNames(row))}</td>
+            <td><strong>${A.money(row.total_amount)}</strong></td>
+            <td>${A.badge(row.status)}</td>
+            <td>${A.esc(A.timeAgo(row.created_at))}</td>
+            <td>${action}</td>
+          </tr>`;
+        }).join("");
+      }
+
+      function renderMenu() {
+        var body = document.getElementById("menu-body");
+        if (!menu.length) { body.innerHTML = A.emptyRow(6, partner ? "Use the form above to upload your first menu item." : "No partner profile found for this account."); return; }
+        body.innerHTML = menu.map(function (row) {
+          var stock = Number(row.stock_quantity || 0);
+          var photo = row.image_url
+            ? '<img class="menu-thumb" src="' + A.esc(row.image_url) + '" alt="' + A.esc(row.name) + '" loading="lazy">'
+            : '<span class="menu-thumb-empty">No photo</span>';
+          return `<tr>
+            <td>${photo}</td>
+            <td><span class="cell-title">${A.esc(row.name)}</span><span class="cell-sub">${A.esc(row.description || ("Item #" + row.id))}</span></td>
+            <td>${A.money(row.price)}</td>
+            <td><span class="stock-control"><button type="button" data-stock="${row.id}" data-delta="-1" aria-label="Decrease stock">−</button><b${stock <= 3 ? ' style="color:#A6283D"' : ""}>${stock}</b><button type="button" data-stock="${row.id}" data-delta="1" aria-label="Increase stock">+</button></span></td>
+            <td><button class="filter-btn ${row.is_available ? "active" : ""}" type="button" data-toggle="${row.id}">${row.is_available ? "Available" : "Paused"}</button></td>
+            <td><div class="actions"><button class="btn small" type="button" data-edit-menu="${row.id}">Edit</button><button class="btn small danger" type="button" data-delete-menu="${row.id}">Delete</button></div></td>
+          </tr>`;
+        }).join("");
+      }
+
+      function renderProfile() {
+        var box = document.getElementById("partner-profile");
+        var form = document.getElementById("partner-edit-form");
+        var editBtn = document.getElementById("edit-partner-btn");
+        var tag = document.getElementById("biz-tag");
+        if (!partner) {
+          if (tag) tag.textContent = "Partner account";
+          if (editBtn) editBtn.hidden = true;
+          if (form) form.hidden = true;
+          box.hidden = false;
+          box.innerHTML = '<p class="muted">No partner profile is linked to this account. Complete <a href="business_signup.html" style="text-decoration:underline">partner signup</a> to use this desk.</p>';
+        } else {
+          if (tag) tag.textContent = (partner.is_verified ? "Verified partner" : "Pending verification") + (isActivePro() ? " · Pro" : "");
+          if (editBtn) editBtn.hidden = editingPartner;
+          if (form) form.hidden = !editingPartner;
+          box.hidden = editingPartner;
+
+          var logoEl = partner.logo_url
+            ? '<img class="partner-logo-thumb" src="' + A.esc(partner.logo_url) + '" alt="' + A.esc(partner.business_name || "Business logo") + '" loading="lazy">'
+            : '<span class="partner-logo-fallback" aria-hidden="true">' + A.esc(A.initials(partner.business_name || "W")) + "</span>";
+          box.innerHTML = `
+            <div class="partner-brand-row">
+              <div class="partner-brand-main">
+                ${logoEl}
+                <div><strong>${A.esc(partner.business_name || "Your business")}</strong></div>
+              </div>
+              ${A.badge(partner.is_verified ? "approved" : "pending")}
+            </div>
+            <div class="health-row"><span>Type</span><span>${A.esc(partner.business_type || "—")}</span></div>
+            <div class="health-row"><span>City</span><span>${A.esc(partner.city || "—")}</span></div>
+            <div class="health-row"><span>Phone</span><span>${A.esc(partner.business_phone || "—")}</span></div>
+            <div class="health-row"><span>Email</span><span>${A.esc(partner.business_email || "—")}</span></div>
+            <div class="health-row"><span>Address</span><span>${A.esc(partner.address || "—")}</span></div>
+            <div class="health-row"><span>Description</span><span>${A.esc(partner.description || "—")}</span></div>
+            <div class="health-row"><span>License</span><span>${A.esc(partner.license_number || "—")}</span></div>
+            <div class="health-row"><span>Signed in as</span><span>${A.esc((A.state.profile && A.state.profile.email) || "—")}</span></div>`;
+        }
+
+        var flow = document.getElementById("kitchen-flow");
+        var activeOrDone = orders.filter(function (row) { return row.status === "confirmed" || row.status === "completed"; });
+        var total = activeOrDone.length || 1;
+        var done = activeOrDone.filter(function (row) { return row.status === "completed"; }).length;
+        var pct = Math.round((done / total) * 100);
+        flow.innerHTML = '<div class="progress" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><span style="width:' + pct + '%"></span></div>' +
+          '<p class="panel-sub" style="margin-top:10px">' + pct + "% of confirmed orders completed (" + done + " of " + activeOrDone.length + ").</p>";
+      }
+
+      function setPartnerLogoPreview(url, hintText, showCancel) {
+        var preview = document.getElementById("partner-logo-preview");
+        var empty = document.getElementById("partner-logo-empty");
+        var cancelBtn = document.getElementById("partner-logo-cancel");
+        var nameLabel = document.getElementById("partner-logo-name");
+        if (url) {
+          preview.src = url;
+          preview.hidden = false;
+          empty.hidden = true;
+        } else {
+          preview.hidden = true;
+          preview.removeAttribute("src");
+          empty.hidden = false;
+        }
+        if (cancelBtn) cancelBtn.hidden = !showCancel;
+        if (nameLabel) nameLabel.textContent = hintText || "Optional — shown on Explore Meals.";
+      }
+
+      function revokePartnerLogoUrl() {
+        if (partnerLogoObjectUrl) {
+          try { URL.revokeObjectURL(partnerLogoObjectUrl); } catch (e) {}
+          partnerLogoObjectUrl = null;
+        }
+      }
+
+      function openPartnerEdit() {
+        if (!partner) return;
+        editingPartner = true;
+        removePartnerLogo = false;
+        editingPartnerLogoPath = storagePathFromUrl(partner.logo_url);
+        revokePartnerLogoUrl();
+        document.getElementById("partner-logo").value = "";
+        document.getElementById("partner-phone").value = partner.business_phone || "";
+        document.getElementById("partner-email").value = partner.business_email || "";
+        document.getElementById("partner-address").value = partner.address || "";
+        document.getElementById("partner-description").value = partner.description || "";
+        setPartnerLogoPreview(
+          partner.logo_url || "",
+          partner.logo_url ? "Current logo kept unless you choose a new one." : "No current logo — optional, shown on Explore Meals.",
+          !!partner.logo_url
+        );
+        renderProfile();
+        document.getElementById("partner-phone").focus();
+      }
+
+      function cancelPartnerEdit() {
+        editingPartner = false;
+        removePartnerLogo = false;
+        revokePartnerLogoUrl();
+        document.getElementById("partner-logo").value = "";
+        renderProfile();
+      }
+
+      function clearPartnerLogo() {
+        document.getElementById("partner-logo").value = "";
+        revokePartnerLogoUrl();
+        if (partner && partner.logo_url) {
+          removePartnerLogo = true;
+          setPartnerLogoPreview("", "Logo removed — click Save profile to apply.", false);
+        } else {
+          removePartnerLogo = false;
+          setPartnerLogoPreview("", "Optional — shown on Explore Meals.", false);
+        }
+      }
+
+      async function handlePartnerSubmit(event) {
+        event.preventDefault();
+        if (!partner) return;
+
+        var phone = document.getElementById("partner-phone").value.trim();
+        var email = document.getElementById("partner-email").value.trim();
+        var address = document.getElementById("partner-address").value.trim();
+        var description = document.getElementById("partner-description").value.trim();
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          A.toast("Enter a valid business email address.", "error");
+          return;
+        }
+
+        var file = document.getElementById("partner-logo").files[0];
+        var uploadedUrl = null;
+        var saveBtn = document.getElementById("partner-save-btn");
+        saveBtn.disabled = true;
+
+        if (file) {
+          if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
+            saveBtn.disabled = false;
+            A.toast("Choose a JPG, PNG or WEBP logo.", "error");
+            return;
+          }
+          if (file.size > 5 * 1024 * 1024) {
+            saveBtn.disabled = false;
+            A.toast("Logo must be 5 MB or smaller.", "error");
+            return;
+          }
+          var uploaded = await A.uploadImage(MENU_BUCKET, String(partner.id), file);
+          if (!uploaded.ok) {
+            saveBtn.disabled = false;
+            A.reportError(uploaded.error, "Logo upload");
+            return;
+          }
+          uploadedUrl = uploaded.url;
+        }
+
+        var nextLogoUrl = file ? uploadedUrl : (removePartnerLogo ? null : (partner.logo_url || null));
+        var patch = {
+          business_phone: phone || null,
+          business_email: email || null,
+          address: address || null,
+          description: description || null,
+          logo_url: nextLogoUrl
+        };
+
+        var result = await A.updateRow("partners", patch, { id: partner.id, user_id: partner.user_id });
+        saveBtn.disabled = false;
+        if (!result.ok) {
+          A.reportError(result.error, "Profile update");
+          if (file && uploadedUrl) await A.removeImage(MENU_BUCKET, storagePathFromUrl(uploadedUrl));
+          return;
+        }
+
+        if (editingPartnerLogoPath && ((file && uploadedUrl && storagePathFromUrl(uploadedUrl) !== editingPartnerLogoPath) || (removePartnerLogo && !file))) {
+          await A.removeImage(MENU_BUCKET, editingPartnerLogoPath);
+        }
+
+        partner = Object.assign({}, partner, (result.rows && result.rows[0]) || patch);
+        editingPartner = false;
+        removePartnerLogo = false;
+        revokePartnerLogoUrl();
+        menuActivity.unshift({ text: "Updated business profile details.", at: new Date().toISOString() });
+        A.toast("Business profile updated.");
+        renderProfile();
+        renderActivity();
+      }
+
+      function renderActivity() {
+        var orderActivity = orders.map(function (row) {
+          return { text: "Order WF-" + String(row.id).padStart(4, "0") + " (" + row.status + ").", at: row.created_at };
+        });
+        var donationActivity = donations.map(function (row) {
+          var meals = donationMealTotal(row);
+          return { text: "Surplus DN-" + String(row.id).padStart(4, "0") + " · " + meals + " meal" + (meals === 1 ? "" : "s") + " (" + row.status.replace(/_/g, " ") + ").", at: row.created_at };
+        });
+        A.renderActivity(orderActivity.concat(donationActivity).concat(menuActivity));
+      }
+
+      function revokePhotoPreviewUrl() {
+        if (photoPreviewObjectUrl) {
+          try { URL.revokeObjectURL(photoPreviewObjectUrl); } catch (e) {}
+          photoPreviewObjectUrl = null;
+        }
+      }
+
+      function clearSelectedMenuPhoto() {
+        var input = document.getElementById("menu-photo");
+        var preview = document.getElementById("menu-photo-preview");
+        var empty = document.getElementById("menu-photo-empty");
+        var cancelBtn = document.getElementById("menu-photo-cancel");
+        var nameLabel = document.getElementById("menu-photo-name");
+
+        if (input) input.value = "";
+        revokePhotoPreviewUrl();
+        preview.hidden = true;
+        preview.removeAttribute("src");
+        empty.hidden = false;
+        if (cancelBtn) cancelBtn.hidden = true;
+
+        if (editingMenuId && editingImagePath) {
+          removeExistingPhoto = true;
+          nameLabel.textContent = "Photo removed — click Save changes to apply.";
+        } else {
+          removeExistingPhoto = false;
+          nameLabel.textContent = "Optional — leave empty if no photo.";
+        }
+      }
+
+      function resetMenuForm() {
+        var form = document.getElementById("menu-form");
+        form.reset();
+        revokePhotoPreviewUrl();
+        removeExistingPhoto = false;
+        document.getElementById("menu-stock").value = "10";
+        document.getElementById("menu-available").checked = true;
+        document.getElementById("menu-photo-preview").hidden = true;
+        document.getElementById("menu-photo-preview").removeAttribute("src");
+        document.getElementById("menu-photo-empty").hidden = false;
+        document.getElementById("menu-photo-cancel").hidden = true;
+        document.getElementById("menu-photo-name").textContent = "Optional — leave empty if no photo.";
+        document.getElementById("menu-submit").textContent = "Upload menu item";
+        document.getElementById("menu-form-mode").textContent = "New item";
+        document.getElementById("menu-cancel").hidden = true;
+        editingMenuId = null;
+        editingImagePath = null;
+      }
+
+      function startMenuEdit(row) {
+        editingMenuId = row.id;
+        editingImagePath = storagePathFromUrl(row.image_url);
+        removeExistingPhoto = false;
+        revokePhotoPreviewUrl();
+        document.getElementById("menu-name").value = row.name || "";
+        document.getElementById("menu-price").value = row.price != null ? Number(row.price).toFixed(2) : "";
+        document.getElementById("menu-stock").value = row.stock_quantity != null ? row.stock_quantity : 0;
+        document.getElementById("menu-description").value = row.description || "";
+        document.getElementById("menu-available").checked = !!row.is_available;
+        document.getElementById("menu-photo").value = "";
+        document.getElementById("menu-photo-name").textContent = row.image_url ? "Current photo kept unless you choose a new one." : "No current photo.";
+        var preview = document.getElementById("menu-photo-preview");
+        var cancelBtn = document.getElementById("menu-photo-cancel");
+        if (row.image_url) {
+          preview.src = row.image_url;
+          preview.hidden = false;
+          document.getElementById("menu-photo-empty").hidden = true;
+          cancelBtn.hidden = false;
+        } else {
+          preview.hidden = true;
+          preview.removeAttribute("src");
+          document.getElementById("menu-photo-empty").hidden = false;
+          cancelBtn.hidden = true;
+        }
+        document.getElementById("menu-submit").textContent = "Save changes";
+        document.getElementById("menu-form-mode").textContent = "Editing item #" + row.id;
+        document.getElementById("menu-cancel").hidden = false;
+        document.getElementById("menu-name").focus();
+      }
+
+      async function handleMenuSubmit(event) {
+        event.preventDefault();
+        if (!partner) { A.toast("Complete partner signup before uploading a menu.", true); return; }
+
+        var name = document.getElementById("menu-name").value.trim();
+        var price = Number(document.getElementById("menu-price").value);
+        var stock = Number(document.getElementById("menu-stock").value || 0);
+        if (!name) { A.toast("Enter a meal name.", true); return; }
+        if (!isFinite(price) || price < 0) { A.toast("Enter a valid price.", true); return; }
+        if (!isFinite(stock) || stock < 0) { A.toast("Enter a valid stock quantity.", true); return; }
+
+        var file = document.getElementById("menu-photo").files[0];
+        var imageUrl = null;
+        if (file) {
+          if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { A.toast("Choose a JPG, PNG or WEBP photo.", true); return; }
+          if (file.size > 5 * 1024 * 1024) { A.toast("Photo must be 5 MB or smaller.", true); return; }
+          var uploaded = await A.uploadImage(MENU_BUCKET, String(partner.id), file);
+          if (!uploaded.ok) { A.reportError(uploaded.error, "Photo upload"); return; }
+          imageUrl = uploaded.url;
+        }
+
+        var existing = editingMenuId ? menu.find(function (row) { return String(row.id) === String(editingMenuId); }) : null;
+        var payload = {
+          name: name,
+          description: document.getElementById("menu-description").value.trim() || null,
+          price: price,
+          stock_quantity: stock,
+          is_available: document.getElementById("menu-available").checked,
+          image_url: file ? imageUrl : (removeExistingPhoto ? null : (existing ? existing.image_url || null : null))
+        };
+
+        var result;
+        if (editingMenuId) {
+          result = await A.updateRow("menu_items", payload, { id: editingMenuId, partner_id: partner.id });
+        } else {
+          payload.partner_id = partner.id;
+          result = await A.insertRow("menu_items", payload);
+        }
+
+        if (!result.ok) {
+          A.reportError(result.error, editingMenuId ? "Menu update" : "Menu upload");
+          if (file && imageUrl) await A.removeImage(MENU_BUCKET, storagePathFromUrl(imageUrl));
+          return;
+        }
+
+        if (editingImagePath && ((file && imageUrl && storagePathFromUrl(imageUrl) !== editingImagePath) || (removeExistingPhoto && !file))) {
+          await A.removeImage(MENU_BUCKET, editingImagePath);
+        }
+
+        menuActivity.unshift({
+          text: (editingMenuId ? "Updated " : "Uploaded ") + name + " to the menu.",
+          at: new Date().toISOString()
+        });
+        A.toast(editingMenuId ? name + " updated." : name + " added to your menu.");
+        resetMenuForm();
+        await load();
+        renderAll();
+      }
+
+      async function deleteMenuItem(id) {
+        var item = menu.find(function (row) { return String(row.id) === String(id); });
+        if (!item) return;
+        if (!window.confirm("Delete " + item.name + " from your menu?")) return;
+        var result = await A.deleteRow("menu_items", { id: item.id, partner_id: partner.id });
+        if (!result.ok) { A.reportError(result.error, "Menu delete"); return; }
+        var path = storagePathFromUrl(item.image_url);
+        if (path) await A.removeImage(MENU_BUCKET, path);
+        menuActivity.unshift({ text: "Deleted " + item.name + " from the menu.", at: new Date().toISOString() });
+        A.toast(item.name + " deleted.");
+        if (editingMenuId === item.id) resetMenuForm();
+        await load();
+        renderAll();
+      }
+
+      /* ===============================================================
+         SUBSCRIPTION SECTION (Batch C)
+         =============================================================== */
+
+      function planByCode(code) {
+        if (!code) return null;
+        return subPlans.find(function (p) { return p.code === code; }) || null;
+      }
+
+      function planLabel(code) {
+        var map = {
+          normal_monthly: "Normal · Monthly",
+          normal_yearly: "Normal · Yearly",
+          pro_monthly: "Plus / Pro · Monthly",
+          pro_yearly: "Plus / Pro · Yearly"
+        };
+        if (!code) return "Free Trial";
+        return map[code] || code;
+      }
+
+      function pendingSubPayment() {
+        return subPayments.find(function (p) { return p.status === "pending"; }) || null;
+      }
+
+      function activeProApp() {
+        return proApps.find(function (a) { return a.status === "approved"; })
+          || proApps.find(function (a) { return a.status === "pending"; })
+          || null;
+      }
+
+      function latestProApp() {
+        return proApps[0] || null;
+      }
+
+      function isActivePro() {
+        var p = subscription && planByCode(subscription.plan_code);
+        return !!(subscription && subscription.status === "active" && p && p.tier === "pro");
+      }
+
+      function daysUntil(isoDate) {
+        if (!isoDate) return 0;
+        var diff = new Date(isoDate).getTime() - Date.now();
+        return Math.max(0, Math.ceil(diff / 86400000));
+      }
+
+      function campaignLabel(status) {
+        var map = {
+          not_started: "Not started",
+          planned: "Planned",
+          running: "Running",
+          done: "Done"
+        };
+        return map[status] || status || "Not started";
+      }
+
+      function newSubIdemKey(planCode) {
+        var rand = (window.crypto && typeof window.crypto.randomUUID === "function")
+          ? window.crypto.randomUUID()
+          : (Date.now() + "-" + Math.random().toString(36).slice(2, 10));
+        return "sub:" + (partner ? partner.id : "0") + ":" + planCode + ":" + rand;
+      }
+
+      function buildTopSubBannerHtml() {
+        if (!subscription) return "";
+        var st = subscription.status;
+        var pending = pendingSubPayment();
+
+        if (st === "suspended") {
+          return '<div class="sub-banner danger" role="alert">' +
+            '<div class="sub-banner-copy">' +
+              '<strong>Subscription suspended — new orders are paused</strong>' +
+              '<span>Your menu is hidden from customers until you subscribe. Open orders can still be completed.</span>' +
+            '</div>' +
+            (pending
+              ? '<span class="badge pending">Waiting for admin confirmation</span>'
+              : '<a class="btn solid" href="#sub-plans-anchor">Subscribe now</a>') +
+          '</div>';
+        }
+
+        if (st === "grace") {
+          var days = daysUntil(subscription.grace_ends_at);
+          var dayWord = days === 1 ? "1 day left" : (days + " days left");
+          return '<div class="sub-banner" role="alert">' +
+            '<div class="sub-banner-copy">' +
+              '<strong>' + A.esc(dayWord) + ', subscribe to keep receiving orders</strong>' +
+              '<span>Grace period ends ' + A.esc(A.dateLabel(subscription.grace_ends_at)) + '. Customers can still order during grace.</span>' +
+            '</div>' +
+            (pending
+              ? '<span class="badge pending">Waiting for admin confirmation</span>'
+              : '<a class="btn solid" href="#sub-plans-anchor">Subscribe now</a>') +
+          '</div>';
+        }
+
+        if (st === "trial" && (subUsage.paid_orders >= 40 || subUsage.paid_sales_egp >= 4000)) {
+          return '<div class="sub-banner" role="status">' +
+            '<div class="sub-banner-copy">' +
+              '<strong>You have reached 80% of your free trial limit</strong>' +
+              '<span>' + subUsage.paid_orders + ' / 50 paid orders and ' + A.money(subUsage.paid_sales_egp) + ' / EGP 5,000 used. Choose a plan soon to stay uninterrupted.</span>' +
+            '</div>' +
+            '<a class="btn solid" href="#sub-plans-anchor">View plans</a>' +
+          '</div>';
+        }
+
+        return "";
+      }
+
+      function buildProImpactReportHtml(app) {
+        var now = new Date();
+        var months = [];
+        for (var i = 5; i >= 0; i--) {
+          var d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          months.push({
+            year: d.getFullYear(),
+            month: d.getMonth(),
+            label: d.toLocaleDateString("en-US", { month: "short" }),
+            meals: 0,
+            current: i === 0
+          });
+        }
+
+        var deliveredSurplus = donations.filter(function (row) {
+          return row.status === "delivered" && row.order_id == null && row.forwarded_from_id == null;
+        });
+
+        var totalMealsAll = 0;
+        var charitySet = {};
+        deliveredSurplus.forEach(function (row) {
+          var qty = donationMealTotal(row);
+          totalMealsAll += qty;
+          if (row.charity_id != null) charitySet[String(row.charity_id)] = true;
+          var dt = new Date(donationDeliveredDate(row));
+          if (!isNaN(dt.getTime())) {
+            var bucket = months.find(function (b) { return b.year === dt.getFullYear() && b.month === dt.getMonth(); });
+            if (bucket) bucket.meals += qty;
+          }
+        });
+
+        var charitiesHelped = Object.keys(charitySet).length;
+        var sixMonthMeals = months.reduce(function (s, b) { return s + b.meals; }, 0);
+        var maxMeals = months.reduce(function (m, b) { return Math.max(m, b.meals); }, 0) || 1;
+
+        var svgWidth = 600;
+        var svgHeight = 190;
+        var chartTop = 26;
+        var chartBottom = 152;
+        var maxBarH = chartBottom - chartTop;
+        var colW = svgWidth / months.length;
+        var barW = 46;
+
+        var barsSvg = months.map(function (b, idx) {
+          var cx = Math.round(idx * colW + colW / 2);
+          var x = Math.round(cx - barW / 2);
+          var h = b.meals > 0 ? Math.max(6, Math.round((b.meals / maxMeals) * maxBarH)) : 3;
+          var y = chartBottom - h;
+          var fill = b.current ? "#7D8866" : (b.meals > 0 ? "#213A27" : "#DCE1D4");
+          return '<g>' +
+            '<rect x="' + x + '" y="' + y + '" width="' + barW + '" height="' + h + '" rx="6" fill="' + fill + '"><title>' + A.esc(b.label + ": " + b.meals + " meals") + '</title></rect>' +
+            '<text x="' + cx + '" y="' + (y - 6) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#213A27">' + b.meals + '</text>' +
+            '<text x="' + cx + '" y="' + (chartBottom + 20) + '" text-anchor="middle" font-size="12" fill="#6B7567">' + A.esc(b.label) + '</text>' +
+          '</g>';
+        }).join("");
+
+        var svgHtml = '<svg viewBox="0 0 ' + svgWidth + ' ' + svgHeight + '" role="img" aria-label="Surplus meals donated per month over the last 6 months">' +
+          '<line x1="16" y1="' + chartBottom + '" x2="' + (svgWidth - 16) + '" y2="' + chartBottom + '" stroke="#DCE1D4" stroke-width="1.5" />' +
+          barsSvg +
+        '</svg>';
+
+        var appStatus = app ? app.status : "approved";
+        var campStatus = app ? (app.campaign_status || "not_started") : "not_started";
+
+        return '<div class="sub-pro-report">' +
+          '<div class="sub-pro-report-head">' +
+            '<div>' +
+              '<h3 class="panel-title" style="font-size:20px">Plus / Pro status &amp; donation impact report</h3>' +
+              '<p class="panel-sub">Meals donated to verified charities over the last 6 months and your social campaign status.</p>' +
+            '</div>' +
+            '<div class="actions">' +
+              '<span class="badge ' + A.esc(appStatus) + '">Pro application: ' + A.esc(appStatus) + '</span>' +
+              '<span class="badge ' + A.esc(campStatus) + '">Campaign: ' + A.esc(campaignLabel(campStatus)) + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="sub-pro-kpis">' +
+            '<div class="sub-pro-kpi"><span>Total surplus meals</span><strong>' + totalMealsAll.toLocaleString("en-US") + '</strong></div>' +
+            '<div class="sub-pro-kpi"><span>Last 6 months</span><strong>' + sixMonthMeals.toLocaleString("en-US") + '</strong></div>' +
+            '<div class="sub-pro-kpi"><span>Charities helped</span><strong>' + charitiesHelped + '</strong></div>' +
+          '</div>' +
+          '<div class="sub-svg-chart">' + svgHtml + '</div>' +
+        '</div>';
+      }
+
+      function renderSubscription() {
+        var topBanner = document.getElementById("sub-top-banner");
+        var headerBadges = document.getElementById("sub-header-badges");
+        var body = document.getElementById("subscription-body");
+        var payBody = document.getElementById("sub-payments-body");
+        var payCount = document.getElementById("sub-payments-count");
+        if (!body || !payBody) return;
+
+        if (!partner || !subscription) {
+          if (topBanner) { topBanner.innerHTML = ""; topBanner.hidden = true; }
+          if (headerBadges) headerBadges.innerHTML = "";
+          body.innerHTML = '<div class="empty">Subscription details will appear once your partner profile is active.</div>';
+          if (payCount) payCount.textContent = "0 payments";
+          payBody.innerHTML = A.emptyRow(5, "No subscription payments yet.");
+          return;
+        }
+
+        // Top dashboard banner
+        var bannerHtml = buildTopSubBannerHtml();
+        if (topBanner) {
+          topBanner.innerHTML = bannerHtml;
+          topBanner.hidden = !bannerHtml;
+        }
+
+        // Header badges: status badge + plan name
+        var curPlanName = subscription.status === "trial" ? "Free Trial" : planLabel(subscription.plan_code);
+        var proActive = isActivePro();
+        if (headerBadges) {
+          headerBadges.innerHTML =
+            A.badge(subscription.status) +
+            '<span class="tag' + (proActive ? " live" : "") + '">' + A.esc(curPlanName) + '</span>';
+        }
+
+        // Pending payment notice
+        var pending = pendingSubPayment();
+        var pendingHtml = pending
+          ? '<div class="sub-banner info" role="status">' +
+              '<div class="sub-banner-copy">' +
+                '<strong>Waiting for admin confirmation</strong>' +
+                '<span>Your ' + A.esc(planLabel(pending.plan_code)) + ' payment of ' + A.money(pending.amount_egp) +
+                (pending.card_last4 ? (' (' + A.esc(pending.card_brand || "Card") + ' •••• ' + A.esc(pending.card_last4) + ')') : '') +
+                ' was submitted on ' + A.esc(A.dateLabel(pending.created_at)) + ' and is awaiting review.</span>' +
+              '</div>' +
+              '<span class="badge pending">Pending review</span>' +
+            '</div>'
+          : "";
+
+        // Meta strip + auto-renew switch
+        var hasCard = !!(subscription.card_last4 && subscription.card_exp_month && subscription.card_exp_year);
+        var cardText = hasCard
+          ? (A.esc(subscription.card_brand || "Card") + " •••• " + A.esc(subscription.card_last4) +
+             " (Exp " + String(subscription.card_exp_month).padStart(2, "0") + "/" + subscription.card_exp_year + ")")
+          : "No card saved";
+        var periodInfo = subscription.status === "active" && subscription.current_period_end
+          ? '<span>Current period ends <strong>' + A.esc(A.dateLabel(subscription.current_period_end)) + '</strong></span>'
+          : (subscription.status === "grace" && subscription.grace_ends_at
+              ? '<span>Grace ends <strong>' + A.esc(A.dateLabel(subscription.grace_ends_at)) + '</strong></span>'
+              : '<span>Counting since <strong>' + A.esc(A.dateLabel(subscription.counting_from)) + '</strong></span>');
+
+        var metaStripHtml = '<div class="sub-meta-strip">' +
+          '<div class="sub-meta-items">' +
+            '<span>Status <strong>' + A.esc(subscription.status.toUpperCase()) + '</strong></span>' +
+            '<span>Plan <strong>' + A.esc(curPlanName) + '</strong></span>' +
+            periodInfo +
+            '<span>Saved card <strong>' + cardText + '</strong></span>' +
+          '</div>' +
+          '<label class="sub-switch' + (hasCard ? "" : " is-disabled") + '" title="' + (hasCard ? "Toggle automatic renewal at the end of your billing period" : "Subscribe with a card first to enable auto-renew") + '">' +
+            '<input type="checkbox" id="sub-auto-renew-toggle"' + (subscription.auto_renew ? " checked" : "") + (hasCard ? "" : " disabled") + '>' +
+            '<span>Auto-renew ' + (subscription.auto_renew ? "on" : "off") + '</span>' +
+          '</label>' +
+        '</div>';
+
+        // Usage bars (x / 50 orders, EGP x / 5,000; yellow at 80%, red at ceiling)
+        var orderPct = Math.min(100, Math.round((subUsage.paid_orders / 50) * 100));
+        var salesPct = Math.min(100, Math.round((subUsage.paid_sales_egp / 5000) * 100));
+        var orderBarCls = subUsage.paid_orders >= 50 ? "danger" : (subUsage.paid_orders >= 40 ? "warn" : "");
+        var salesBarCls = subUsage.paid_sales_egp >= 5000 ? "danger" : (subUsage.paid_sales_egp >= 4000 ? "warn" : "");
+
+        var usageHtml = '<div class="sub-usage-grid">' +
+          '<div class="sub-usage-card">' +
+            '<div class="sub-usage-head"><span>Trial paid orders</span><strong>' + subUsage.paid_orders + ' / 50 orders</strong></div>' +
+            '<div class="sub-usage-bar" role="progressbar" aria-valuenow="' + orderPct + '" aria-valuemin="0" aria-valuemax="100"><span class="' + orderBarCls + '" style="width:' + orderPct + '%"></span></div>' +
+            '<p class="sub-usage-sub">' + (subUsage.orders_left > 0 ? (subUsage.orders_left + ' paid orders remaining before trial ceiling.') : 'Order ceiling reached.') + '</p>' +
+          '</div>' +
+          '<div class="sub-usage-card">' +
+            '<div class="sub-usage-head"><span>Trial paid sales</span><strong>' + A.money(subUsage.paid_sales_egp) + ' / EGP 5,000</strong></div>' +
+            '<div class="sub-usage-bar" role="progressbar" aria-valuenow="' + salesPct + '" aria-valuemin="0" aria-valuemax="100"><span class="' + salesBarCls + '" style="width:' + salesPct + '%"></span></div>' +
+            '<p class="sub-usage-sub">' + (subUsage.egp_left > 0 ? (A.money(subUsage.egp_left) + ' remaining before trial ceiling.') : 'Sales ceiling reached.') + '</p>' +
+          '</div>' +
+        '</div>';
+
+        // Plan cards: Normal + Plus/Pro with monthly/yearly toggle
+        var isYear = subBillingPeriod === "year";
+        var normalCode = isYear ? "normal_yearly" : "normal_monthly";
+        var proCode = isYear ? "pro_yearly" : "pro_monthly";
+        var normalPlan = planByCode(normalCode) || { code: normalCode, price_egp: isYear ? 5000 : 500 };
+        var proPlan = planByCode(proCode) || { code: proCode, price_egp: isYear ? 15000 : 1500 };
+        var proBase = Number(proPlan.price_egp || (isYear ? 15000 : 1500));
+        var proFinal = Math.round(proBase * (100 - proDiscountPct) / 100);
+        var unitTxt = isYear ? "/ year" : "/ month";
+
+        var activeApp = activeProApp();
+        var latestApp = latestProApp();
+        var hasApprovedPro = !!(activeApp && activeApp.status === "approved");
+        var hasPendingPro = !!(activeApp && activeApp.status === "pending");
+
+        var proActionHtml = "";
+        if (hasApprovedPro) {
+          proActionHtml =
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+              '<span class="badge approved">Pro application approved</span>' +
+              '<span class="badge ' + A.esc(activeApp.campaign_status || "not_started") + '">Campaign: ' + A.esc(campaignLabel(activeApp.campaign_status)) + '</span>' +
+            '</div>' +
+            '<button class="btn solid" type="button" data-open-sub-card="' + A.esc(proCode) + '"' + (pending ? " disabled" : "") + '>' +
+              (pending ? "Waiting for admin confirmation" : ("Subscribe to Plus / Pro (" + A.money(proFinal) + ")")) +
+            '</button>' +
+            '<button class="btn small danger" type="button" id="pro-withdraw-btn">Withdraw Pro approval</button>';
+        } else if (hasPendingPro) {
+          proActionHtml =
+            '<div class="sub-pro-app-box">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+                '<strong>Pro application submitted</strong>' +
+                '<span class="badge pending">Pending admin review</span>' +
+              '</div>' +
+              '<p class="panel-sub" style="margin:0">Submitted ' + A.esc(A.dateLabel(activeApp.created_at)) +
+                ' · Snapshot: ' + Number(activeApp.surplus_meals_3m || 0) + ' surplus meals (last 3 months).</p>' +
+              (activeApp.message ? '<p style="font-size:12.5px;color:#435247;margin:0">“' + A.esc(activeApp.message) + '”</p>' : '') +
+              '<div><button class="btn small danger" type="button" id="pro-withdraw-btn">Withdraw application</button></div>' +
+            '</div>';
+        } else {
+          var prevNote = (latestApp && latestApp.status === "rejected")
+            ? '<p style="font-size:12px;color:#8E2337;margin:0">Previous application was not approved' + (latestApp.review_note ? (': ' + A.esc(latestApp.review_note)) : '.') + ' You can apply again below.</p>'
+            : '';
+          proActionHtml =
+            '<form class="sub-pro-app-box" id="pro-apply-form">' +
+              prevNote +
+              '<label for="pro-app-message" style="font-size:12px;font-weight:700">Apply for Plus / Pro (no minimum donation required)</label>' +
+              '<textarea id="pro-app-message" maxlength="400" placeholder="Tell Wafra about your business and surplus food goals (optional)…"></textarea>' +
+              '<button class="btn solid" type="submit" id="pro-apply-submit">Apply for Plus / Pro</button>' +
+            '</form>';
+        }
+
+        var plansHtml =
+          '<div class="sub-period-bar" id="sub-plans-anchor">' +
+            '<div><strong style="font-size:15px">Choose a subscription plan</strong><p class="panel-sub" style="margin-top:2px">Prices and discounts are calculated on the server.</p></div>' +
+            '<div class="sub-period-toggle" role="group" aria-label="Billing cycle">' +
+              '<button type="button" data-sub-period="month" class="' + (!isYear ? "active" : "") + '">Monthly</button>' +
+              '<button type="button" data-sub-period="year" class="' + (isYear ? "active" : "") + '">Yearly <span class="sub-save-chip">2 months free</span></button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="sub-plans-grid">' +
+            '<article class="sub-plan-card">' +
+              '<div class="sub-plan-head">' +
+                '<div><h3 class="sub-plan-title">Normal</h3><p class="panel-sub">' + (isYear ? "Yearly billing (2 months free)" : "Monthly billing") + '</p></div>' +
+                (subscription.plan_code === normalCode && subscription.status === "active" ? '<span class="badge active">Current plan</span>' : '') +
+              '</div>' +
+              '<div class="sub-plan-price">' + A.money(normalPlan.price_egp) + ' <small>' + unitTxt + '</small></div>' +
+              '<ul class="sub-plan-list">' +
+                '<li>Unlimited paid orders and sales</li>' +
+                '<li>Full business dashboard and menu tools</li>' +
+                '<li>Surplus donations to verified charities</li>' +
+                '<li>Optional auto-renew with saved demo card</li>' +
+              '</ul>' +
+              '<div class="sub-plan-footer">' +
+                '<button class="btn solid" type="button" data-open-sub-card="' + A.esc(normalCode) + '"' + (pending ? " disabled" : "") + '>' +
+                  (pending ? "Waiting for admin confirmation" : ("Subscribe to Normal (" + A.money(normalPlan.price_egp) + ")")) +
+                '</button>' +
+              '</div>' +
+            '</article>' +
+
+            '<article class="sub-plan-card is-pro">' +
+              '<div class="sub-plan-head">' +
+                '<div><h3 class="sub-plan-title">Plus / Pro</h3><p class="panel-sub">' + (isYear ? "Yearly billing (2 months free)" : "Monthly billing") + ' · Admin approval required</p></div>' +
+                '<span class="badge pro">Pro</span>' +
+              '</div>' +
+              '<div class="sub-plan-price">' +
+                (proDiscountPct > 0 ? '<span class="sub-price-strike">' + A.money(proBase) + '</span>' : '') +
+                A.money(proFinal) + ' <small>' + unitTxt + '</small>' +
+              '</div>' +
+              '<p class="panel-sub" style="margin-top:6px">' +
+                'Today’s surplus discount: <strong>' + proDiscountPct + '% off</strong> (' + subUsage.surplus_meals_3m + ' surplus meals donated in last 3 months).' +
+              '</p>' +
+              '<ul class="sub-plan-list">' +
+                '<li>Verified “Pro” badge on business &amp; menu cards</li>' +
+                '<li>Top placement in public menu &amp; recommendations</li>' +
+                '<li>Social media campaign managed by Wafra</li>' +
+                '<li>6-month charity donation impact report</li>' +
+              '</ul>' +
+              '<div class="sub-plan-footer">' + proActionHtml + '</div>' +
+            '</article>' +
+          '</div>';
+
+        // Pro-only section (shown for active Pro plan or approved Pro application)
+        var proReportHtml = (proActive || hasApprovedPro) ? buildProImpactReportHtml(activeApp) : "";
+
+        body.innerHTML = pendingHtml + metaStripHtml + usageHtml + plansHtml + proReportHtml;
+
+        // Billing history table
+        if (payCount) payCount.textContent = subPayments.length + " payment" + (subPayments.length === 1 ? "" : "s");
+        if (!subPayments.length) {
+          payBody.innerHTML = A.emptyRow(5, "No subscription payments yet.");
+        } else {
+          payBody.innerHTML = subPayments.map(function (p) {
+            var kindText = p.kind === "renewal" ? "Auto renewal" : "Initial";
+            var cardSub = p.card_last4 ? (A.esc(p.card_brand || "Card") + " •••• " + A.esc(p.card_last4)) : "";
+            var discSub = Number(p.discount_percent || 0) > 0 ? (Number(p.discount_percent) + "% Pro discount applied") : "";
+            var noteSub = p.note ? A.esc(p.note) : "";
+            var detailSub = [cardSub, discSub, noteSub].filter(Boolean).join(" · ");
+            return '<tr>' +
+              '<td>' + A.esc(A.dateLabel(p.created_at)) + (p.period_end ? '<span class="cell-sub">Ends ' + A.esc(A.dateLabel(p.period_end)) + '</span>' : '') + '</td>' +
+              '<td class="cell-title">' + A.esc(planLabel(p.plan_code)) + (detailSub ? '<span class="cell-sub">' + detailSub + '</span>' : '') + '</td>' +
+              '<td>' + A.esc(kindText) + '</td>' +
+              '<td><strong>' + A.money(p.amount_egp) + '</strong></td>' +
+              '<td>' + A.badge(p.status) + '</td>' +
+            '</tr>';
+          }).join("");
+        }
+      }
+
+      /* Demo card dialog helpers (NEVER store, log, or send full card number or CVC) */
+      function subDigits(val) { return String(val || "").replace(/\D/g, ""); }
+
+      function detectSubCardBrand(numDigits) {
+        if (/^4/.test(numDigits)) return "Visa";
+        if (/^(5[1-5]|2[2-7])/.test(numDigits)) return "Mastercard";
+        if (/^3[47]/.test(numDigits)) return "Amex";
+        if (/^6(?:011|5)/.test(numDigits)) return "Discover";
+        return "Card";
+      }
+
+      function subLuhnCheck(numDigits) {
+        if (numDigits.length < 13 || numDigits.length > 19) return false;
+        var sum = 0;
+        var dbl = false;
+        for (var i = numDigits.length - 1; i >= 0; i--) {
+          var n = Number(numDigits.charAt(i));
+          if (dbl) { n *= 2; if (n > 9) n -= 9; }
+          sum += n;
+          dbl = !dbl;
+        }
+        return sum % 10 === 0;
+      }
+
+      function wipeSubCardSensitiveFields() {
+        var numEl = document.getElementById("sub-cc-number");
+        var cvcEl = document.getElementById("sub-cc-cvc");
+        var expEl = document.getElementById("sub-cc-expiry");
+        var brandEl = document.getElementById("sub-cc-brand");
+        if (numEl) numEl.value = "";
+        if (cvcEl) cvcEl.value = "";
+        if (expEl) expEl.value = "";
+        if (brandEl) brandEl.textContent = "Visa · Mastercard";
+      }
+
+      function closeSubCardDialog() {
+        wipeSubCardSensitiveFields();
+        var errEl = document.getElementById("sub-card-error");
+        if (errEl) { errEl.textContent = ""; errEl.hidden = true; }
+        var dlg = document.getElementById("sub-card-dialog");
+        if (dlg && dlg.open) dlg.close();
+        selectedSubPlanCode = null;
+        subIdempotencyKey = null;
+      }
+
+      function openSubCardDialog(planCode) {
+        var plan = planByCode(planCode);
+        if (!plan) {
+          A.toast("Selected plan is unavailable.", "error");
+          return;
+        }
+        selectedSubPlanCode = plan.code;
+        subIdempotencyKey = newSubIdemKey(plan.code);
+        wipeSubCardSensitiveFields();
+        var nameEl = document.getElementById("sub-cc-name");
+        if (nameEl) nameEl.value = (partner && partner.business_name) || "";
+        var autoEl = document.getElementById("sub-cc-autorenew");
+        if (autoEl) autoEl.checked = true;
+        var errEl = document.getElementById("sub-card-error");
+        if (errEl) { errEl.textContent = ""; errEl.hidden = true; }
+
+        var isPro = plan.tier === "pro";
+        var base = Number(plan.price_egp || 0);
+        var disc = isPro ? proDiscountPct : 0;
+        var finalAmt = Math.round(base * (100 - disc) / 100);
+
+        document.getElementById("sub-card-title").textContent = "Subscribe to " + planLabel(plan.code);
+        document.getElementById("sub-card-summary").innerHTML =
+          '<div class="sub-card-summary-row"><span>Plan</span><strong>' + A.esc(planLabel(plan.code)) + '</strong></div>' +
+          '<div class="sub-card-summary-row"><span>Base price</span><span>' + A.money(base) + '</span></div>' +
+          (isPro ? '<div class="sub-card-summary-row"><span>Pro donation discount (' + disc + '%)</span><span>−' + A.money(base - finalAmt) + '</span></div>' : '') +
+          '<div class="sub-card-summary-row total"><span>Server-calculated total</span><span>' + A.money(finalAmt) + '</span></div>';
+
+        var dlg = document.getElementById("sub-card-dialog");
+        if (typeof dlg.showModal === "function") dlg.showModal();
+        else dlg.setAttribute("open", "");
+      }
+
+      function renderAll() {
+        renderKpis();
+        renderSubscription();
+        renderDonationBulk();
+        renderSurplusChart();
+        renderSurplusHistory();
+        renderOrders();
+        renderMenu();
+        renderProfile();
+        renderActivity();
+      }
+
+      document.addEventListener("click", async function (event) {
+        var subPeriodBtn = event.target.closest("[data-sub-period]");
+        if (subPeriodBtn) {
+          subBillingPeriod = subPeriodBtn.getAttribute("data-sub-period") === "year" ? "year" : "month";
+          renderSubscription();
+          return;
+        }
+
+        var openSubCardBtn = event.target.closest("[data-open-sub-card]");
+        if (openSubCardBtn) {
+          openSubCardDialog(openSubCardBtn.getAttribute("data-open-sub-card"));
+          return;
+        }
+
+        if (event.target.closest("#sub-card-close") || event.target.closest("#sub-card-cancel")) {
+          closeSubCardDialog();
+          return;
+        }
+
+        if (event.target.closest("#pro-withdraw-btn")) {
+          var app = activeProApp();
+          var msg = app && app.status === "approved"
+            ? "Withdraw your Pro approval? Your current paid period stays active, but future Pro renewals will be disabled."
+            : "Withdraw your pending Pro application?";
+          if (!window.confirm(msg)) return;
+          var wBtn = event.target.closest("#pro-withdraw-btn");
+          wBtn.disabled = true;
+          var wRes = await A.callRpc("wafra_withdraw_pro_application");
+          if (!wRes.ok) { A.reportError(wRes.error, "Withdraw Pro application"); wBtn.disabled = false; return; }
+          A.toast("Pro application withdrawn.");
+          await load();
+          renderAll();
+          return;
+        }
+
+        if (event.target.closest("#open-donate-picker")) {
+          if (!partner) { A.toast("Complete partner signup first.", "error"); return; }
+          renderPickerList();
+          var pickerDialog = document.getElementById("donate-picker-dialog");
+          if (typeof pickerDialog.showModal === "function") pickerDialog.showModal();
+          else pickerDialog.setAttribute("open", "");
+          return;
+        }
+
+        if (event.target.closest("#picker-close") || event.target.closest("#picker-done")) {
+          document.getElementById("donate-picker-dialog").close();
+          return;
+        }
+
+        if (event.target.closest("#open-donate-submit")) {
+          openDonateSubmitDialog();
+          return;
+        }
+
+        if (event.target.closest("#donate-submit-close") || event.target.closest("#donate-submit-cancel")) {
+          document.getElementById("donate-submit-dialog").close();
+          return;
+        }
+
+        if (event.target.closest("#clear-bulk-btn")) {
+          donationBulk = [];
+          renderDonationBulk();
+          renderPickerList();
+          return;
+        }
+
+        var bulkAddBtn = event.target.closest("[data-bulk-add]");
+        if (bulkAddBtn) {
+          setBulkQuantity(bulkAddBtn.getAttribute("data-bulk-add"), 1);
+          renderDonationBulk();
+          renderPickerList();
+          return;
+        }
+
+        var bulkDeltaBtn = event.target.closest("[data-bulk-delta]");
+        if (bulkDeltaBtn) {
+          var menuId = bulkDeltaBtn.getAttribute("data-menu-id");
+          var cur = bulkEntryFor(menuId);
+          var delta = Number(bulkDeltaBtn.getAttribute("data-bulk-delta") || 0);
+          setBulkQuantity(menuId, (cur ? cur.quantity : 0) + delta);
+          renderDonationBulk();
+          renderPickerList();
+          return;
+        }
+
+        var bulkRemoveBtn = event.target.closest("[data-bulk-remove]");
+        if (bulkRemoveBtn) {
+          setBulkQuantity(bulkRemoveBtn.getAttribute("data-bulk-remove"), 0);
+          renderDonationBulk();
+          renderPickerList();
+          return;
+        }
+
+        var chartViewBtn = event.target.closest("[data-chart-view]");
+        if (chartViewBtn) {
+          chartView = chartViewBtn.getAttribute("data-chart-view");
+          document.querySelectorAll("[data-chart-view]").forEach(function (btn) {
+            btn.classList.toggle("active", btn === chartViewBtn);
+          });
+          renderSurplusChart();
+          return;
+        }
+
+        var editMenuBtn = event.target.closest("[data-edit-menu]");
+        if (editMenuBtn) {
+          var editRow = menu.find(function (row) { return String(row.id) === String(editMenuBtn.getAttribute("data-edit-menu")); });
+          if (editRow) startMenuEdit(editRow);
+          return;
+        }
+
+        var deleteMenuBtn = event.target.closest("[data-delete-menu]");
+        if (deleteMenuBtn) { await deleteMenuItem(deleteMenuBtn.getAttribute("data-delete-menu")); return; }
+
+        if (event.target.closest("#menu-cancel")) { resetMenuForm(); return; }
+        if (event.target.closest("#menu-photo-cancel")) { clearSelectedMenuPhoto(); return; }
+        if (event.target.closest("#edit-partner-btn")) { openPartnerEdit(); return; }
+        if (event.target.closest("#partner-cancel-btn")) { cancelPartnerEdit(); return; }
+        if (event.target.closest("#partner-logo-cancel")) { clearPartnerLogo(); return; }
+
+        var filterBtn = event.target.closest("[data-filter]");
+        if (filterBtn) {
+          filter = filterBtn.getAttribute("data-filter");
+          document.querySelectorAll("[data-filter]").forEach(function (btn) { btn.classList.toggle("active", btn === filterBtn); });
+          renderOrders();
+          return;
+        }
+
+        var orderStatusBtn = event.target.closest("[data-order-status]");
+        if (orderStatusBtn) {
+          var order = orders.find(function (row) { return String(row.id) === String(orderStatusBtn.getAttribute("data-id")); });
+          var nextStatus = orderStatusBtn.getAttribute("data-order-status");
+          if (!order || order.status !== "confirmed") return;
+          if (nextStatus === "cancelled" && !window.confirm("Cancel order WF-" + String(order.id).padStart(4, "0") + "?")) return;
+          orderStatusBtn.disabled = true;
+          var result = await A.callRpc("wafra_set_order_status", { p_order_id: order.id, p_status: nextStatus });
+          if (!result.ok) { A.reportError(result.error, "Order update"); orderStatusBtn.disabled = false; return; }
+          order.status = nextStatus;
+          A.toast("WF-" + String(order.id).padStart(4, "0") + " → " + order.status);
+          renderAll();
+          return;
+        }
+
+        var stockBtn = event.target.closest("[data-stock]");
+        if (stockBtn) {
+          var item = menu.find(function (row) { return String(row.id) === String(stockBtn.getAttribute("data-stock")); });
+          if (!item) return;
+          var nextStock = Math.max(0, Number(item.stock_quantity || 0) + Number(stockBtn.getAttribute("data-delta")));
+          var stockResult = await A.updateRow("menu_items", { stock_quantity: nextStock }, { id: item.id });
+          if (!stockResult.ok) { A.reportError(stockResult.error, "Stock update"); return; }
+          item.stock_quantity = nextStock;
+          renderAll();
+          return;
+        }
+
+        var toggleBtn = event.target.closest("[data-toggle]");
+        if (toggleBtn) {
+          var toggleItem = menu.find(function (row) { return String(row.id) === String(toggleBtn.getAttribute("data-toggle")); });
+          if (!toggleItem) return;
+          var toggleResult = await A.updateRow("menu_items", { is_available: !toggleItem.is_available }, { id: toggleItem.id });
+          if (!toggleResult.ok) { A.reportError(toggleResult.error, "Availability update"); return; }
+          toggleItem.is_available = !toggleItem.is_available;
+          A.toast(toggleItem.name + (toggleItem.is_available ? " marked available." : " paused."));
+          renderAll();
+          return;
+        }
+
+        if (event.target.closest("#gate-check")) {
+          await checkGate();
+          return;
+        }
+
+        if (event.target.closest("#gate-signout")) {
+          await window.sb.auth.signOut();
+          window.location.href = "login.html";
+          return;
+        }
+
+        if (event.target.closest("#refresh-btn")) {
+          await load();
+          renderAll();
+          A.toast("Business dashboard refreshed from Supabase.");
+        }
+      });
+
+      document.getElementById("menu-form").addEventListener("submit", handleMenuSubmit);
+      document.getElementById("partner-edit-form").addEventListener("submit", handlePartnerSubmit);
+      document.getElementById("partner-logo").addEventListener("change", function () {
+        var file = this.files[0];
+        revokePartnerLogoUrl();
+        if (!file) {
+          if (partner && partner.logo_url && !removePartnerLogo) {
+            setPartnerLogoPreview(partner.logo_url, "Current logo kept unless you choose a new one.", true);
+          } else {
+            setPartnerLogoPreview("", removePartnerLogo ? "Logo removed — click Save profile to apply." : "Optional — shown on Explore Meals.", false);
+          }
+          return;
+        }
+        removePartnerLogo = false;
+        partnerLogoObjectUrl = URL.createObjectURL(file);
+        setPartnerLogoPreview(partnerLogoObjectUrl, file.name + " · " + Math.max(1, Math.round(file.size / 1024)) + " KB", true);
+      });
+      document.getElementById("picker-search").addEventListener("input", renderPickerList);
+      document.addEventListener("change", async function (event) {
+        if (event.target && event.target.id === "sub-auto-renew-toggle") {
+          var toggleEl = event.target;
+          var desired = !!toggleEl.checked;
+          toggleEl.disabled = true;
+          var arRes = await A.callRpc("wafra_set_auto_renew", { p_enabled: desired });
+          if (!arRes.ok) {
+            A.reportError(arRes.error, "Auto-renew update");
+            toggleEl.checked = !desired;
+            toggleEl.disabled = false;
+            return;
+          }
+          A.toast("Auto-renew turned " + (desired ? "on" : "off") + ".");
+          await load();
+          renderAll();
+          return;
+        }
+        if (event.target && event.target.id === "deduct-stock-toggle") {
+          deductStock = !!event.target.checked;
+          renderDonationBulk();
+          renderPickerList();
+          return;
+        }
+        if (event.target && event.target.name === "charity_mode") {
+          var specific = event.target.value === "specific";
+          document.getElementById("specific-charity-wrap").hidden = !specific;
+        }
+      });
+
+      document.addEventListener("submit", async function (event) {
+        if (event.target && event.target.id === "pro-apply-form") {
+          event.preventDefault();
+          var msgInput = document.getElementById("pro-app-message");
+          var submitBtn = document.getElementById("pro-apply-submit");
+          if (submitBtn) submitBtn.disabled = true;
+          var applyRes = await A.callRpc("wafra_apply_for_pro", {
+            p_message: msgInput ? msgInput.value.trim() : ""
+          });
+          if (!applyRes.ok) {
+            A.reportError(applyRes.error, "Pro application");
+            if (submitBtn) submitBtn.disabled = false;
+            return;
+          }
+          A.toast("Pro application submitted for admin review.");
+          await load();
+          renderAll();
+        }
+      });
+
+      /* Demo card input formatting & live brand badge */
+      (function () {
+        var numEl = document.getElementById("sub-cc-number");
+        var expEl = document.getElementById("sub-cc-expiry");
+        var cvcEl = document.getElementById("sub-cc-cvc");
+        var brandEl = document.getElementById("sub-cc-brand");
+        var dlg = document.getElementById("sub-card-dialog");
+
+        if (numEl) {
+          numEl.addEventListener("input", function () {
+            var d = subDigits(this.value).slice(0, 19);
+            this.value = d.replace(/(\d{4})(?=\d)/g, "$1 ");
+            if (brandEl) brandEl.textContent = d.length ? detectSubCardBrand(d) : "Visa · Mastercard";
+          });
+        }
+        if (expEl) {
+          expEl.addEventListener("input", function (e) {
+            var d = subDigits(this.value).slice(0, 4);
+            if (d.length === 1 && Number(d) > 1) d = "0" + d;
+            var deleting = e.inputType && e.inputType.indexOf("delete") === 0;
+            this.value = d.length >= 3 || (d.length === 2 && !deleting) ? (d.slice(0, 2) + " / " + d.slice(2)) : d;
+          });
+        }
+        if (cvcEl) {
+          cvcEl.addEventListener("input", function () {
+            this.value = subDigits(this.value).slice(0, 4);
+          });
+        }
+        if (dlg) {
+          dlg.addEventListener("cancel", function () { wipeSubCardSensitiveFields(); });
+        }
+      })();
+
+      document.getElementById("sub-card-form").addEventListener("submit", async function (event) {
+        event.preventDefault();
+        if (!selectedSubPlanCode) return;
+
+        var errEl = document.getElementById("sub-card-error");
+        var showErr = function (msg) {
+          if (errEl) { errEl.textContent = msg; errEl.hidden = false; }
+        };
+        if (errEl) { errEl.textContent = ""; errEl.hidden = true; }
+
+        var nameVal = (document.getElementById("sub-cc-name").value || "").trim();
+        var numDigits = subDigits(document.getElementById("sub-cc-number").value);
+        var expDigits = subDigits(document.getElementById("sub-cc-expiry").value);
+        var cvcDigits = subDigits(document.getElementById("sub-cc-cvc").value);
+        var autoRenew = !!document.getElementById("sub-cc-autorenew").checked;
+
+        if (nameVal.length < 3) {
+          showErr("Enter the cardholder name.");
+          return;
+        }
+        if (!subLuhnCheck(numDigits)) {
+          showErr("Enter a valid card number (Luhn check failed).");
+          return;
+        }
+        var expMonth = Number(expDigits.slice(0, 2));
+        var expYear = 2000 + Number(expDigits.slice(2, 4));
+        var now = new Date();
+        if (expDigits.length !== 4 || expMonth < 1 || expMonth > 12) {
+          showErr("Enter expiry date in MM / YY format.");
+          return;
+        }
+        if (expYear < now.getFullYear() || (expYear === now.getFullYear() && expMonth < now.getMonth() + 1)) {
+          showErr("This card has expired.");
+          return;
+        }
+        if (cvcDigits.length < 3 || cvcDigits.length > 4) {
+          showErr("Enter a 3 or 4 digit CVC.");
+          return;
+        }
+
+        var cardBrand = detectSubCardBrand(numDigits);
+        var cardLast4 = numDigits.slice(-4);
+        var planToBuy = selectedSubPlanCode;
+        var idemKey = subIdempotencyKey || newSubIdemKey(planToBuy);
+
+        // Immediately clear card number, expiry, and CVC before sending anything
+        wipeSubCardSensitiveFields();
+        numDigits = "";
+        cvcDigits = "";
+
+        var submitBtn = document.getElementById("sub-card-submit");
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Submitting…";
+        try {
+          var subRes = await A.callRpc("wafra_subscribe", {
+            p_plan_code: planToBuy,
+            p_card_brand: cardBrand,
+            p_card_last4: cardLast4,
+            p_card_exp_month: expMonth,
+            p_card_exp_year: expYear,
+            p_auto_renew: autoRenew,
+            p_idempotency_key: idemKey
+          });
+          if (!subRes.ok) {
+            showErr((subRes.error && subRes.error.message) || "Could not submit subscription right now.");
+            return;
+          }
+          closeSubCardDialog();
+          A.toast("Subscription submitted — waiting for admin confirmation.");
+          await load();
+          renderAll();
+        } finally {
+          wipeSubCardSensitiveFields();
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Submit subscription";
+        }
+      });
+
+      document.getElementById("donate-submit-form").addEventListener("submit", async function (event) {
+        event.preventDefault();
+        if (!partner || !donationBulk.length) return;
+        var issues = validateBulkStock();
+        if (issues.length) {
+          A.toast("Insufficient stock for: " + issues.join(", "), "error");
+          return;
+        }
+        var modeEl = document.querySelector('input[name="charity_mode"]:checked');
+        var mode = modeEl ? modeEl.value : "recommended";
+        var charityId = null;
+        var useRecommended = mode === "recommended";
+        if (useRecommended) {
+          if (!recommendedCharityForPartner()) {
+            A.toast("No recommended charity is set for your area yet. Choose a specific charity.", "error");
+            return;
+          }
+        } else {
+          var rawCharity = document.getElementById("donate-charity-select").value;
+          if (!rawCharity) {
+            A.toast("Choose a verified charity before donating.", "error");
+            return;
+          }
+          charityId = Number(rawCharity);
+        }
+
+        var submitBtn = document.getElementById("confirm-donate-btn");
+        submitBtn.disabled = true;
+        var itemsPayload = donationBulk.map(function (entry) {
+          return { menu_item_id: Number(entry.menu_item_id), quantity: Number(entry.quantity) };
+        });
+
+        var result = await A.callRpc("wafra_create_partner_donation", {
+          p_charity_id: charityId,
+          p_items: itemsPayload,
+          p_deduct_stock: deductStock,
+          p_use_recommended: useRecommended
+        });
+        submitBtn.disabled = false;
+        if (!result.ok) {
+          A.reportError(result.error, "Surplus donation");
+          return;
+        }
+
+        var donationId = result.data;
+        donationBulk = [];
+        document.getElementById("donate-submit-dialog").close();
+        A.toast("Surplus donation DN-" + String(donationId || "").padStart(4, "0") + " submitted.");
+        await load();
+        renderAll();
+      });
+      document.getElementById("menu-photo").addEventListener("change", function () {
+        var file = this.files[0];
+        var preview = document.getElementById("menu-photo-preview");
+        var empty = document.getElementById("menu-photo-empty");
+        var cancelBtn = document.getElementById("menu-photo-cancel");
+        revokePhotoPreviewUrl();
+        if (!file) {
+          var existing = editingMenuId ? menu.find(function (row) { return String(row.id) === String(editingMenuId); }) : null;
+          if (existing && existing.image_url && !removeExistingPhoto) {
+            preview.src = existing.image_url;
+            preview.hidden = false;
+            empty.hidden = true;
+            cancelBtn.hidden = false;
+            document.getElementById("menu-photo-name").textContent = "Current photo kept unless you choose a new one.";
+          } else {
+            preview.hidden = true;
+            preview.removeAttribute("src");
+            empty.hidden = false;
+            cancelBtn.hidden = true;
+            document.getElementById("menu-photo-name").textContent = removeExistingPhoto
+              ? "Photo removed — click Save changes to apply."
+              : "Optional — leave empty if no photo.";
+          }
+          return;
+        }
+        removeExistingPhoto = false;
+        document.getElementById("menu-photo-name").textContent = file.name + " · " + Math.max(1, Math.round(file.size / 1024)) + " KB";
+        photoPreviewObjectUrl = URL.createObjectURL(file);
+        preview.src = photoPreviewObjectUrl;
+        preview.hidden = false;
+        empty.hidden = true;
+        cancelBtn.hidden = false;
+      });
+
+      A.init(["partner"]).then(async function () {
+        if (!A.isLive()) return;
+        partner = await loadPartnerRow();
+        if (!partner) {
+          showGate(
+            "Complete your business signup",
+            "No business profile is linked to this account.",
+            '<div class="gate-icon" aria-hidden="true">!</div>' +
+            "<p>Apply as a business to create your partner profile. After your email is confirmed, Wafra will review your application.</p>" +
+            '<div class="form-actions"><a class="btn solid" href="business_signup.html">Apply as a business</a>' +
+            '<button class="btn danger" id="gate-signout" type="button">Sign out</button></div>',
+            true
+          );
+          return;
+        }
+        if (!partner.is_verified) {
+          showGateForPartner();
+          return;
+        }
+        hideGate();
+        await load();
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>

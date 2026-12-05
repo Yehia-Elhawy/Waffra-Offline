@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Wafra | Login</title>
+
+    <!-- GOOGLE FONTS -->
+    <style>
+
+        /* =================================
+           1. GENERAL SETTINGS
+        ================================= */
+
+        :root{
+            --green: #1f3a2a;
+            --green-2: #2b4a37;
+            --cream: #f5f2ea;
+            --ink: #1f3a2a;
+            --muted: #5b6a60;
+            --line: #dedbd0;
+            --link: #3f6b3f;
+        }
+
+        *{
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body{
+            font-family: Inter, system-ui, sans-serif;
+            color: var(--ink);
+            background: var(--cream);
+        }
+
+        a{
+            color: inherit;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        button{
+            font: inherit;
+            cursor: pointer;
+        }
+
+        :focus-visible{
+            outline: 2px solid #8fbf7f;
+            outline-offset: 2px;
+        }
+
+
+        /* =================================
+           2. LOGO
+        ================================= */
+
+        .logo{
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .logo img{
+            height: 34px;
+            width: auto;
+            display: block;
+        }
+
+
+        /* =================================
+           3. MAIN LAYOUT
+           (min-height 100vh = the left image
+            goes down to the bottom of the screen)
+        ================================= */
+
+        .main{
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: calc(100vh - 76px);
+        }
+
+
+        /* =================================
+           4. LEFT HERO SECTION
+        ================================= */
+
+        .hero{
+            position: relative;
+
+            background-image:
+                url("assets/images/login.webp"),
+                linear-gradient(
+                    160deg,
+                    #c9b9a6 0%,
+                    #8c8f7a 45%,
+                    #3d5a45 100%
+                );
+
+            background-size: cover;
+            background-position: center;
+
+            color: white;
+            padding: 24px 46px;
+
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        .hero::after{
+            content: "";
+            position: absolute;
+            inset: 0;
+
+            background: linear-gradient(
+                to bottom,
+                transparent 35%,
+                rgba(31, 58, 42, .95) 90%
+            );
+        }
+
+        .hero > *{
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h2{
+            font-family: Lora, serif;
+            font-size: 32px;
+            font-weight: 500;
+            line-height: 1.2;
+            margin-bottom: 18px;
+        }
+
+        .hero p{
+            max-width: 300px;
+            color: #e6ebe6;
+            font-size: 13px;
+            line-height: 1.7;
+            margin-bottom: 40px;
+        }
+
+
+        /* =================================
+           5. RIGHT LOGIN PANEL
+        ================================= */
+
+        .panel{
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 24px;
+        }
+
+        .form{
+            width: 100%;
+            max-width: 276px;
+        }
+
+        .form h1{
+            font-family: Lora, serif;
+            font-size: 30px;
+            font-weight: 500;
+            margin-bottom: 14px;
+        }
+
+        .form .sub{
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 34px;
+        }
+
+
+        /* =================================
+           6. INPUT LABELS
+        ================================= */
+
+        .form label{
+            display: block;
+            font-size: 11px;
+            font-weight: 500;
+            margin-bottom: 7px;
+        }
+
+
+        /* =================================
+           7. INPUT FIELDS
+        ================================= */
+
+        .field{
+            height: 35px;
+            padding: 0 14px;
+            margin-bottom: 20px;
+
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: #faf9f4;
+        }
+
+        .field svg{
+            width: 14px;
+            height: 14px;
+            flex: none;
+
+            stroke: var(--ink);
+            fill: none;
+            stroke-width: 1.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .field input{
+            flex: 1;
+            min-width: 0;
+
+            border: 0;
+            outline: none;
+            background: none;
+
+            font: inherit;
+            font-size: 10.5px;
+            color: var(--ink);
+        }
+
+        .field input::placeholder{
+            color: #8a948c;
+        }
+
+        .field:focus-within{
+            border-color: var(--green);
+        }
+
+
+        /* =================================
+           8. PASSWORD SHOW / HIDE
+        ================================= */
+
+        .eye{
+            display: flex;
+            padding: 0;
+            border: 0;
+            background: none;
+        }
+
+
+        /* =================================
+           9. REMEMBER ME AND FORGOT PASSWORD
+        ================================= */
+
+        .row{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            font-size: 10.5px;
+            margin: -4px 0 26px;
+        }
+
+        .row label{
+            display: flex;
+            align-items: center;
+            gap: 8px;
+
+            margin: 0;
+            font-size: 10.5px;
+            font-weight: 400;
+            cursor: pointer;
+        }
+
+        .row input{
+            width: 14px;
+            height: 14px;
+            accent-color: var(--green);
+        }
+
+        .row a{
+            text-decoration: underline;
+        }
+
+
+        /* =================================
+           10. LOGIN BUTTON
+        ================================= */
+
+        .btn{
+            width: 100%;
+            height: 36px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+
+            border-radius: 10px;
+            font-size: 12px;
+        }
+
+        .btn-primary{
+            background: var(--green);
+            color: white;
+            border: 0;
+
+            box-shadow: 0 6px 14px rgba(31, 58, 42, .25);
+        }
+
+        .btn-primary:hover{
+            background: var(--green-2);
+        }
+
+
+        /* =================================
+           11. GOOGLE LOGIN BUTTON
+        ================================= */
+
+        .btn-outline{
+            background: #faf9f4;
+            color: var(--ink);
+            border: 1px solid var(--ink);
+        }
+
+        .btn-outline:hover{
+            background: #efece2;
+        }
+
+        .g{
+            width: 15px;
+            height: 15px;
+
+            display: grid;
+            place-items: center;
+
+            border: 1px solid var(--ink);
+            border-radius: 50%;
+
+            font-size: 8px;
+        }
+
+
+        /* =================================
+           12. DIVIDER AND CREATE ACCOUNT
+        ================================= */
+
+        .divider{
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            color: var(--muted);
+            font-size: 10px;
+
+            margin: 22px 0 16px;
+        }
+
+        .divider::before,
+        .divider::after{
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--line);
+        }
+
+        .create{
+            text-align: center;
+            font-size: 11px;
+            margin-top: 20px;
+        }
+
+        .create a{
+            text-decoration: underline;
+            font-weight: 500;
+        }
+
+
+        /* =================================
+           13. FOOTER (same as the business page)
+        ================================= */
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+
+        /* =================================
+           14. RESPONSIVE DESIGN
+        ================================= */
+
+        /* Small laptop / tablet: logo on top, 4 columns under it */
+        
+
+        @media (max-width: 1000px){
+
+            .main{
+                min-height: calc(100vh - 68px);
+            }
+
+        }
+
+        @media (max-width: 800px){
+
+            .main{
+                grid-template-columns: 1fr;
+                min-height: 0;
+            }
+
+            .hero{
+                min-height: 420px;
+            }
+
+            .panel{
+                padding: 40px 24px;
+            }
+
+        }
+
+        /* Mobile: the shared header is 64px tall under 600px */
+        @media (max-width: 600px){
+
+            .main{
+                min-height: calc(100vh - 64px);
+            }
+        }
+
+    </style>
+
+  <link rel="icon" type="image/png" href="assets/images/Wafra-Favicon.png">
+  <link rel="apple-touch-icon" href="assets/images/Wafra-Favicon.png">
+  <link rel="stylesheet" href="assets/css/site-chrome.css">
+</head>
+
+
+<body>
+<div id="site-header"></div>
+<script src="assets/js/site-chrome.js" defer></script>
+
+
+    <!-- =================================
+         1. MAIN CONTENT
+    ================================= -->
+
+    <section class="main">
+
+
+        <!-- LEFT SIDE: HERO -->
+
+        <div class="hero">
+
+            <div>
+
+                <h2>
+                    Good food deserves<br>
+                    a second life.
+                </h2>
+
+                <p>
+                    Bringing individuals, food businesses, and
+                    charitable organizations together to reduce
+                    food waste and support communities.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- RIGHT SIDE: LOGIN FORM -->
+
+        <div class="panel">
+
+            <form class="form" id="loginForm" novalidate>
+
+
+                <h1>Welcome Back!</h1>
+
+                <p class="sub">
+                    Log in to your Wafra account and continue
+                    making a difference.
+                </p>
+
+
+                <!-- EMAIL ADDRESS -->
+
+                <label for="email">
+                    Email Address
+                </label>
+
+                <div class="field">
+
+                    <svg viewBox="0 0 16 16">
+                        <rect x="1.5" y="3" width="13" height="10" rx="1.5"/>
+                        <path d="M2 4l6 5 6-5"/>
+                    </svg>
+
+                    <input
+                        id="email"
+                        type="email"
+                        placeholder="Enter your email address"
+                        autocomplete="email"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- PASSWORD -->
+
+                <label for="password">
+                    Password
+                </label>
+
+                <div class="field">
+
+                    <svg viewBox="0 0 16 16">
+                        <rect x="3" y="7" width="10" height="7" rx="1.5"/>
+                        <path d="M5 7V5a3 3 0 0 1 6 0v2"/>
+                    </svg>
+
+                    <input
+                        id="password"
+                        type="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="eye"
+                        data-target="password"
+                        aria-label="Show password"
+                    >
+
+                        <svg viewBox="0 0 16 16">
+                            <path d="M1 8s2.5-4.5 7-4.5S15 8 15 8s-2.5 4.5-7 4.5S1 8 1 8z"/>
+                            <circle cx="8" cy="8" r="2"/>
+                        </svg>
+
+                    </button>
+
+                </div>
+
+
+                <!-- REMEMBER ME / FORGOT PASSWORD -->
+
+                <div class="row">
+
+                    <label>
+                        <input type="checkbox" id="remember">
+                        Remember Me
+                    </label>
+
+                    <a data-link="forgot">
+                        Forgot Password?
+                    </a>
+
+                </div>
+
+
+                <p class="err" id="loginErr" style="display:none; color:#b3261e; font-size:11px; margin-bottom:12px; line-height:1.4;"></p>
+                <p class="success" id="loginSuccess" style="display:none; color:#1f3a2a; background:#e8f4ec; border:1px solid #c2e2cc; border-radius:8px; padding:10px 14px; font-size:11px; margin-bottom:12px; line-height:1.4;"></p>
+
+                <!-- LOGIN BUTTON -->
+
+                <button type="submit" class="btn btn-primary" id="loginBtn">
+                    Login <span>→</span>
+                </button>
+
+
+                <!-- DIVIDER -->
+
+                <div class="divider">
+                    Or continue with
+                </div>
+
+
+                <!-- GOOGLE BUTTON -->
+
+                <button
+                    type="button"
+                    class="btn btn-outline"
+                    id="googleBtn"
+                >
+
+                    <span class="g">G</span>
+                    Continue with Google
+
+                </button>
+
+
+                <!-- CREATE ACCOUNT LINK -->
+
+                <p class="create">
+
+                    Don't have an account?
+
+                    <a data-link="signup">
+                        Create Account
+                    </a>
+
+                </p>
+
+            </form>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================
+         2. FOOTER (same as the business page)
+    ================================= -->
+
+    <!-- =================================
+         3. JAVASCRIPT
+    ================================= -->
+
+    <!-- Supabase CDN & Client -->
+    <script src="assets/js/supabase-client.js"></script>
+    <script src="assets/js/business-onboarding.js"></script>
+
+    <script>
+
+
+        /* ---------------------------------
+           PAGE LINKS
+        --------------------------------- */
+
+        const LINKS = {
+
+            home: "index.html",
+
+            login: "login.html",
+            signup: "signup-choice.html",
+
+            afterLogin: "account.html",
+
+            next: (function () {
+                try {
+                    var value = new URLSearchParams(window.location.search).get("next");
+                    if (!value) return "";
+                    var url = new URL(value, window.location.href);
+                    if (url.origin !== window.location.origin) return "";
+                    if (!/\.html?$/i.test(url.pathname)) return "";
+                    return url.pathname + url.search;
+                } catch (e) {
+                    return "";
+                }
+            })(),
+
+            forgot: "forgot-password.html",
+
+            about: "about.html",
+            how: "index.html#how-it-works",
+
+            meals: "explore-meals.html",
+            donate: "donation.html",
+
+            joinBusiness: "business_signup.html",
+            businessSupport: "business-support.html",
+
+            faqs: "faqs.html",
+            contact: "contact.html",
+
+            privacy: "privacy.html",
+            terms: "terms.html",
+
+            facebook: "https://facebook.com/"
+
+        };
+
+
+        /* ---------------------------------
+           ACTIVATE PAGE LINKS
+        --------------------------------- */
+
+        document.querySelectorAll("[data-link]").forEach(link => {
+
+            const url = LINKS[link.dataset.link];
+
+            if (!url) return;
+
+            link.href = url;
+
+            if (url.startsWith("http")) {
+
+                link.target = "_blank";
+                link.rel = "noopener";
+
+            }
+
+        });
+
+
+        /* ---------------------------------
+           SHOW / HIDE PASSWORD
+        --------------------------------- */
+
+        document.querySelectorAll(".eye").forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                const password = document.getElementById(
+                    button.dataset.target
+                );
+
+                password.type =
+                    password.type === "password"
+                    ? "text"
+                    : "password";
+
+            });
+
+        });
+
+
+        /* ---------------------------------
+           GOOGLE LOGIN BUTTON
+        --------------------------------- */
+
+        document.getElementById("googleBtn").addEventListener("click", async () => {
+            const errBox = document.getElementById("loginErr");
+            errBox.style.display = "none";
+
+            if (!window.sb) {
+                errBox.textContent = "Supabase client is not initialized.";
+                errBox.style.display = "block";
+                return;
+            }
+
+            // Check if running from file:// protocol
+            if (window.location.protocol === "file:") {
+                const msg = "Google Sign-In requires running through a local server (like VS Code Live Server) or a web URL.\n\nOpening directly via file:// is blocked by Google OAuth security.\n\nPlease right-click login.html in VS Code and click 'Open with Live Server'.";
+                errBox.textContent = msg;
+                errBox.style.display = "block";
+                alert(msg);
+                return;
+            }
+
+            try {
+                const redirectTarget = new URL(LINKS.next || "account.html", window.location.href).href;
+
+                const { error } = await sb.auth.signInWithOAuth({
+                    provider: "google",
+                    options: {
+                        redirectTo: redirectTarget
+                    }
+                });
+                if (error) throw error;
+            } catch (err) {
+                errBox.textContent = window.friendlyAuthError(err);
+                errBox.style.display = "block";
+            }
+        });
+
+
+        /* ---------------------------------
+           LOGIN FORM VALIDATION & SUPABASE AUTH
+        --------------------------------- */
+
+        const loginForm = document.getElementById("loginForm");
+        const loginBtn = document.getElementById("loginBtn");
+        const loginErr = document.getElementById("loginErr");
+        const loginSuccess = document.getElementById("loginSuccess");
+        const emailInput = document.getElementById("email");
+        const passwordInput = document.getElementById("password");
+
+        loginForm.addEventListener("submit", async event => {
+            event.preventDefault();
+
+            loginErr.style.display = "none";
+            loginSuccess.style.display = "none";
+
+            // Check email and password
+            if (!emailInput.value.trim() || !passwordInput.value) {
+                loginErr.textContent = "Please enter your email and password.";
+                loginErr.style.display = "block";
+                return;
+            }
+
+            // Check email format
+            if (!emailInput.checkValidity()) {
+                emailInput.reportValidity();
+                return;
+            }
+
+            if (!window.sb) {
+                loginErr.textContent = "Unable to connect to database service. Please reload the page.";
+                loginErr.style.display = "block";
+                return;
+            }
+
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
+
+            // Loading state
+            loginBtn.disabled = true;
+            const originalBtnText = loginBtn.innerHTML;
+            loginBtn.innerHTML = "Logging In... ⏳";
+
+            try {
+                const { data, error } = await sb.auth.signInWithPassword({
+                    email,
+                    password
+                });
+
+                if (error) {
+                    throw error;
+                }
+
+                const user = data.user;
+
+                // Business signups are completed from public.users and partners
+                // after the email address is confirmed. No localStorage profile.
+                try {
+                    if (window.WafraBusiness && WafraBusiness.metadata(user).is_business) {
+                        const onboarding = await WafraBusiness.ensureProfile(user);
+                        if (!onboarding.ok) console.warn("Business profile not ready:", onboarding.error.message);
+                    }
+                    localStorage.removeItem("wafra_pending_profile");
+                } catch (e) {
+                    console.warn("Could not prepare business profile:", e);
+                }
+
+                // Check user role from public.users
+                let targetPage = LINKS.next || LINKS.afterLogin;
+                try {
+                    const { data: profile } = await sb
+                        .from("users")
+                        .select("role")
+                        .eq("id", user.id)
+                        .single();
+
+                    // An explicit, safe `next` always wins. Role defaults apply
+                    // only when the user opened login.html directly.
+                    if (profile && !LINKS.next) {
+                        if (profile.role === "partner") {
+                            const partner = await sb.from("partners")
+                                .select("is_verified")
+                                .eq("user_id", user.id)
+                                .maybeSingle();
+                            targetPage = partner.data && partner.data.is_verified
+                                ? "business-admin.html"
+                                : "business-pending.html";
+                        } else if (profile.role === "charity") {
+                            targetPage = "charity.html";
+                        } else if (profile.role === "admin") {
+                            targetPage = "admin.html";
+                        }
+                    }
+                } catch (e) {
+                    console.warn("Could not query user role:", e);
+                }
+
+                loginSuccess.textContent = "Login successful! Redirecting...";
+                loginSuccess.style.display = "block";
+
+                setTimeout(() => {
+                    window.location.href = targetPage;
+                }, 1000);
+
+            } catch (err) {
+                loginErr.textContent = window.friendlyAuthError(err);
+                loginErr.style.display = "block";
+            } finally {
+                loginBtn.disabled = false;
+                loginBtn.innerHTML = originalBtnText;
+            }
+        });
+
+
+    </script>
+
+<div id="site-footer"></div>
+</body>
+
+</html>

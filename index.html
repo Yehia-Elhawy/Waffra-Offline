@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Wafra | Good Food Deserves a Second Life</title>
+  <meta name="description" content="Discover great food and help good food reach people who need it.">
+
+  <link rel="icon" type="image/png" href="assets/images/Wafra-Favicon.png">
+  <link rel="apple-touch-icon" href="assets/images/Wafra-Favicon.png">
+
+  <style>
+    /* =====================================================================
+       TABLE OF CONTENTS
+       1.  Variables and reset
+       2.  Shared text and buttons
+       3.  Navbar
+       4.  Hero
+       5.  Heart (water-fill effect)
+       6.  How Wafra works
+       7.  Explore: Good food, Great Deals
+       8.  Donate
+       9.  For businesses
+       10. Footer
+       11. Responsive
+       12. Reduced motion
+    ===================================================================== */
+
+
+    /* =====================================================================
+       1. VARIABLES AND RESET
+    ===================================================================== */
+
+    :root{
+      --cream: #F6F5EB;
+      --cream-dark: #F2EFE3;
+      --paper: #FBFAF4;
+      --green: #213A27;
+      --green-dark: #182B1D;
+      --green-light: #7D8866;
+      --sage: #DCE1D4;
+      --sage-line: #C9D0BE;
+      --sage-card: #E5E6D4;
+      --muted: #526055;
+      --faint: #98A094;
+      --lime: #DCEBC0;
+      --red: #E5253D;
+
+      --font-body: 'DM Sans', sans-serif;
+      --font-display: 'Kaf Gulzar', Georgia, serif;
+    }
+
+    *{
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html{
+      scroll-behavior: smooth;
+      scroll-padding-top: 84px;
+    }
+
+    body{
+      font-family: var(--font-body);
+      background: var(--cream);
+      color: var(--green);
+      overflow-x: hidden;
+    }
+
+    img{
+      display: block;
+      max-width: 100%;
+    }
+
+    a{
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button{
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    :focus-visible{
+      outline: 2px solid var(--green);
+      outline-offset: 3px;
+    }
+
+    .container{
+      width: min(1200px, calc(100% - 48px));
+      margin: 0 auto;
+    }
+
+
+    /* =====================================================================
+       2. SHARED TEXT AND BUTTONS
+    ===================================================================== */
+
+    .section-title{
+      font-family: var(--font-display);
+      font-size: clamp(34px, 4vw, 52px);
+      font-weight: 400;
+      line-height: 1.2;
+    }
+
+    .eyebrow{
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+
+    .btn{
+      min-height: 52px;
+      padding: 0 26px;
+
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+
+      border: 1px solid var(--green);
+      border-radius: 10px;
+
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1;
+
+      transition: background 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .btn-dark{
+      background: var(--green);
+      color: var(--cream);
+    }
+
+    .btn-dark:hover{
+      background: var(--green-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(33, 58, 39, 0.2);
+    }
+
+    .btn-light{
+      background: var(--paper);
+      color: var(--green);
+    }
+
+    .btn-light:hover{
+      background: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(33, 58, 39, 0.14);
+    }
+
+
+    /* =====================================================================
+       3. NAVBAR
+    ===================================================================== */
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    /* Search drawer */
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    /* Mobile dropdown */
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+
+    /* =====================================================================
+       4. HERO
+       Bright photo, a cream fade on the left, dark text.
+    ===================================================================== */
+
+    .hero{
+      position: relative;
+      isolation: isolate;
+
+      width: 100%;
+      min-height: clamp(430px, 38vw, 580px);
+
+      display: flex;
+      align-items: center;
+
+      overflow: hidden;
+      background: var(--cream-dark);
+    }
+
+    .hero-image{
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: right center;
+    }
+
+    .hero-fade{
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+
+      background: linear-gradient(
+        90deg,
+        rgba(246, 245, 235, 0.92) 0%,
+        rgba(246, 245, 235, 0.74) 30%,
+        rgba(246, 245, 235, 0.22) 52%,
+        rgba(246, 245, 235, 0) 70%
+      );
+    }
+
+    .hero-content{
+      width: min(1200px, calc(100% - 48px));
+      margin: auto;
+      padding: 70px 0;
+    }
+
+    .hero-content-inner{
+      max-width: 560px;
+    }
+
+    .hero-badge{
+      display: inline-flex;
+      padding: 8px 16px;
+      margin-bottom: 22px;
+
+      border: 1px solid var(--green);
+      border-radius: 999px;
+
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 1.2px;
+    }
+
+    .hero-title{
+      font-family: var(--font-display);
+      font-size: clamp(44px, 5.6vw, 76px);
+      font-weight: 400;
+      line-height: 1.1;
+    }
+
+    .hero-description{
+      max-width: 440px;
+      margin-top: 20px;
+      font-size: clamp(15px, 1.4vw, 18px);
+      line-height: 1.7;
+    }
+
+    .hero-buttons{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 32px;
+    }
+
+
+    /* =====================================================================
+       5. HEART (WATER-FILL EFFECT)
+       Hover = half full. Press, or selected = full.
+    ===================================================================== */
+
+    .heart-svg{
+      width: 1em;
+      height: 1em;
+      overflow: visible;
+      transition: transform 0.3s ease;
+    }
+
+    .heart-outline{
+      fill: transparent;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linejoin: round;
+      transition: stroke 0.3s ease, fill 0.3s ease;
+    }
+
+    .heart-water{
+      fill: var(--red);
+      transform: translateY(27px);
+      transition: transform 0.75s cubic-bezier(.35, .9, .4, 1);
+    }
+
+    .heart-wave{
+      fill: var(--red);
+      animation: wave-move 1.6s linear infinite;
+    }
+
+    @keyframes wave-move{
+      from { transform: translateX(0); }
+      to   { transform: translateX(-12px); }
+    }
+
+    .btn-light:hover .heart-water,
+    .btn-light:focus-visible .heart-water,
+    .btn-light:active .heart-water,
+    .heart-toggle:hover .heart-water,
+    .heart-toggle:focus-visible .heart-water,
+    .heart-toggle:active .heart-water,
+    .heart-toggle.selected .heart-water,
+    .heart-toggle.selected:hover .heart-water,
+    .heart-toggle.selected:focus-visible .heart-water{
+      transform: translateY(-6px);
+    }
+
+    .btn-light:hover .heart-outline,
+    .btn-light:focus-visible .heart-outline,
+    .btn-light:active .heart-outline,
+    .heart-toggle:hover .heart-outline,
+    .heart-toggle:focus-visible .heart-outline,
+    .heart-toggle:active .heart-outline,
+    .heart-toggle.selected .heart-outline,
+    .heart-toggle.selected:hover .heart-outline,
+    .heart-toggle.selected:focus-visible .heart-outline{
+      stroke: var(--red);
+      fill: var(--red);
+      transition: stroke 0.3s ease, fill 0.3s ease 0.35s;
+    }
+
+    .btn-light:hover .heart-svg,
+    .heart-toggle:hover .heart-svg{
+      transform: scale(1.12);
+    }
+
+    .heart-toggle{
+      cursor: pointer;
+    }
+
+    .btn .heart-svg{
+      font-size: 20px;
+    }
+
+
+    /* =====================================================================
+       6. HOW WAFRA WORKS
+    ===================================================================== */
+
+    .how-section{
+      padding: clamp(70px, 7vw, 110px) 24px;
+      text-align: center;
+    }
+
+    .how-section .eyebrow{
+      margin-bottom: 16px;
+    }
+
+    .how-grid{
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(24px, 3vw, 48px);
+      margin-top: clamp(44px, 5vw, 70px);
+    }
+
+    .step-card{
+      padding: 12px;
+    }
+
+    .step-icon{
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 22px;
+
+      display: grid;
+      place-items: center;
+
+      border-radius: 50%;
+      background: var(--sage);
+    }
+
+    .step-icon svg{
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .step-card h3{
+      margin-bottom: 12px;
+      font-size: clamp(20px, 1.8vw, 24px);
+      font-weight: 500;
+    }
+
+    .step-card p{
+      max-width: 300px;
+      margin: auto;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+
+    /* =====================================================================
+       7. EXPLORE: GOOD FOOD, GREAT DEALS
+    ===================================================================== */
+
+    .explore-section{
+      padding: 0 24px clamp(70px, 7vw, 110px);
+    }
+
+    .explore-head{
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .explore-head .eyebrow{
+      margin-bottom: 10px;
+    }
+
+    .explore-head .section-title{
+      font-size: clamp(30px, 3.4vw, 44px);
+    }
+
+    .view-all{
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 8px;
+      font-size: 13px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .view-all:hover{
+      text-decoration: underline;
+      text-underline-offset: 5px;
+    }
+
+    .chips{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 24px 0 28px;
+    }
+
+    .chip{
+      height: 38px;
+      padding: 0 20px;
+
+      border: 1px solid var(--sage-line);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--green);
+
+      font-size: 14px;
+      font-weight: 500;
+
+      transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .chip:hover{
+      border-color: var(--green);
+    }
+
+    .chip.active{
+      background: var(--green);
+      border-color: var(--green);
+      color: var(--cream);
+    }
+
+    .meal-grid{
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+
+    .meal-card{
+      overflow: hidden;
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 10px 28px rgba(33, 58, 39, 0.08);
+      text-align: left;
+      transition: transform 0.25s ease;
+    }
+
+    .meal-card:hover{
+      transform: translateY(-4px);
+    }
+
+    .meal-card[hidden]{
+      display: none;
+    }
+
+    .meal-photo{
+      position: relative;
+      height: clamp(170px, 14.5vw, 210px);
+      background: var(--sage);
+    }
+
+    .meal-photo img{
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .fav-btn{
+      position: absolute;
+      top: 12px;
+      right: 12px;
+
+      width: 34px;
+      height: 34px;
+
+      display: grid;
+      place-items: center;
+
+      border: none;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--green);
+      transition: color 0.2s ease;
+    }
+
+    .fav-btn svg{
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linejoin: round;
+    }
+
+    .fav-btn.selected{
+      color: var(--red);
+    }
+
+    .fav-btn.selected svg{
+      fill: var(--red);
+    }
+
+    .meal-body{
+      padding: 18px;
+    }
+
+    .meal-body h3{
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .meal-body .from{
+      display: block;
+      margin-top: 4px;
+      color: #7a8579;
+      font-size: 11.5px;
+    }
+
+    .meal-price{
+      margin-top: 16px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .select-item{
+      width: 100%;
+      height: 44px;
+      margin-top: 16px;
+      border: none;
+      border-radius: 9px;
+      background: var(--green);
+      color: var(--cream);
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.25s ease;
+    }
+
+    .select-item:hover{
+      background: var(--green-dark);
+    }
+
+    .meal-empty{
+      display: none;
+      padding: 28px 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .meal-empty.show{
+      display: block;
+    }
+
+
+    /* =====================================================================
+       8. DONATE
+       Photo on the left, fading into a pale card with the text on the right.
+    ===================================================================== */
+
+    .donate-section{
+      padding: 0 24px clamp(70px, 7vw, 110px);
+    }
+
+    .donate-card{
+      position: relative;
+      isolation: isolate;
+
+      width: min(1200px, 100%);
+      min-height: clamp(340px, 32vw, 440px);
+      margin: auto;
+
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+
+      overflow: hidden;
+      border-radius: 18px;
+      background: #E4E7D5;
+    }
+
+    .donate-image{
+      position: absolute;
+      inset: 0 auto 0 0;
+      z-index: -1;
+
+      width: 62%;
+      height: 100%;
+      object-fit: cover;
+
+      -webkit-mask-image: linear-gradient(90deg, #000 55%, transparent 100%);
+      mask-image: linear-gradient(90deg, #000 55%, transparent 100%);
+    }
+
+    .donate-content{
+      width: min(50%, 560px);
+      padding: clamp(32px, 4vw, 64px) clamp(28px, 4vw, 64px) clamp(32px, 4vw, 64px) 0;
+
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .donate-content .eyebrow{
+      margin-bottom: 14px;
+    }
+
+    .donate-content .section-title{
+      margin-bottom: 18px;
+    }
+
+    .donate-text{
+      max-width: 440px;
+      margin-bottom: 26px;
+      color: #435247;
+      font-size: 16px;
+      line-height: 1.75;
+    }
+
+
+    /* =====================================================================
+       9. FOR BUSINESSES
+    ===================================================================== */
+
+    .business-section{
+      padding: 0 24px clamp(76px, 7vw, 110px);
+    }
+
+    .business-intro .eyebrow{
+      margin-bottom: 14px;
+    }
+
+    .business-intro .section-title{
+      font-size: clamp(34px, 4.4vw, 58px);
+    }
+
+    .business-text{
+      max-width: 560px;
+      margin: 18px 0 26px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.75;
+    }
+
+    .business-grid{
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(24px, 4vw, 60px);
+      margin-top: clamp(48px, 6vw, 80px);
+      text-align: center;
+    }
+
+    .business-icon{
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 20px;
+
+      display: grid;
+      place-items: center;
+
+      border-radius: 50%;
+      background: var(--sage);
+    }
+
+    .business-icon svg{
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .business-icon.heart-toggle{
+      font-size: 22px;
+    }
+
+    .business-item h3{
+      max-width: 300px;
+      margin: 0 auto 10px;
+      font-family: var(--font-display);
+      font-size: clamp(20px, 2vw, 26px);
+      font-weight: 400;
+      line-height: 1.3;
+    }
+
+    .business-item p{
+      max-width: 280px;
+      margin: auto;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+
+    /* =====================================================================
+       10. FOOTER
+    ===================================================================== */
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+
+    /* =====================================================================
+       11. RESPONSIVE
+    ===================================================================== */
+
+    
+
+    /* Mobile navigation */
+
+    
+
+    /* Tablets and phones: responsive meal grid */
+
+    @media (max-width: 1100px){
+      .meal-grid{
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 768px){
+
+      .meal-grid{
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      
+    }
+
+    @media (max-width: 700px){
+
+      .how-grid,
+      .business-grid{
+        grid-template-columns: 1fr;
+      }
+
+      .how-grid{
+        gap: 14px;
+      }
+
+      .business-grid{
+        gap: 38px;
+      }
+
+      /* Donate: photo on top, text below */
+
+      .donate-card{
+        display: block;
+        min-height: 0;
+      }
+
+      .donate-image{
+        position: static;
+        width: 100%;
+        height: 240px;
+
+        -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent 100%);
+        mask-image: linear-gradient(180deg, #000 60%, transparent 100%);
+      }
+
+      .donate-content{
+        width: 100%;
+        padding: 12px 24px 32px;
+      }
+    }
+
+    @media (max-width: 600px){
+
+      .container{
+        width: calc(100% - 36px);
+      }
+
+      
+
+      
+
+      .hero{
+        min-height: 560px;
+        align-items: flex-end;
+      }
+
+      .hero-image{
+        object-position: 72% center;
+      }
+
+      .hero-fade{
+        background: linear-gradient(
+          180deg,
+          rgba(246, 245, 235, 0.1) 0%,
+          rgba(246, 245, 235, 0.55) 38%,
+          rgba(246, 245, 235, 0.94) 100%
+        );
+      }
+
+      .hero-content{
+        width: calc(100% - 40px);
+        padding: 50px 0 44px;
+      }
+
+      .hero-title{
+        font-size: clamp(40px, 11vw, 54px);
+      }
+
+      .hero-buttons{
+        flex-direction: column;
+      }
+
+      .hero-buttons .btn{
+        width: 100%;
+      }
+
+      .how-section{
+        padding: 62px 18px;
+      }
+
+      .explore-section,
+      .donate-section,
+      .business-section{
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+
+      .explore-head{
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .view-all{
+        padding-bottom: 0;
+      }
+
+      .chips{
+        flex-wrap: nowrap;
+        margin-left: -18px;
+        margin-right: -18px;
+        padding: 0 18px 4px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      .chips::-webkit-scrollbar{
+        display: none;
+      }
+
+      .chip{
+        flex: none;
+      }
+
+      .meal-grid{
+        gap: 12px;
+      }
+
+      .meal-photo{
+        height: 130px;
+      }
+
+      .meal-body{
+        padding: 14px;
+      }
+
+      .meal-body h3{
+        font-size: 15px;
+      }
+
+      
+
+      
+
+      
+
+      
+
+      
+    }
+
+    @media (max-width: 400px){
+
+      .meal-grid{
+        grid-template-columns: 1fr;
+      }
+
+      
+    }
+
+
+    /* =====================================================================
+       12. REDUCED MOTION
+    ===================================================================== */
+
+    @media (prefers-reduced-motion: reduce){
+      *,
+      *::before,
+      *::after{
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="assets/css/site-chrome.css">
+  <link rel="stylesheet" href="assets/css/public-menu.css">
+</head>
+
+<body>
+<div id="site-header"></div>
+<script src="assets/js/site-chrome.js" defer></script>
+
+  <!-- Heart shape used to clip the "water" in the heart icons -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <clipPath id="heart-clip">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </clipPath>
+    </defs>
+  </svg>
+
+
+  <!-- =====================================================================
+       1. NAVBAR
+  ===================================================================== -->
+  
+
+  <main>
+
+    <!-- =====================================================================
+         2. HERO
+    ===================================================================== -->
+    <section class="hero" id="home">
+
+      <video class="hero-image" autoplay muted loop playsinline preload="metadata" poster="assets/images/donate-pic.webp" aria-hidden="true">
+        <source src="assets/videos/chefs-preparing-meals.mp4" type="video/mp4">
+      </video>
+      <div class="hero-fade"></div>
+
+      <div class="hero-content">
+        <div class="hero-content-inner">
+
+          <p class="hero-badge">LESS WASTE. MORE IMPACT.</p>
+
+          <h1 class="hero-title">Good food deserves<br>a second life.</h1>
+
+          <p class="hero-description">
+            Discover great food and help good food reach people who need it.
+          </p>
+
+          <div class="hero-buttons">
+
+            <a href="explore-meals.html" class="btn btn-dark">
+              Explore Meals <span aria-hidden="true">→</span>
+            </a>
+
+            <a href="donation.html" class="btn btn-light">
+              Donate Meals
+              <svg class="heart-svg" viewBox="0 0 24 24" aria-hidden="true">
+                <g clip-path="url(#heart-clip)">
+                  <g class="heart-water"><path class="heart-wave" d="M0 2 Q3 0 6 2 T12 2 T18 2 T24 2 T30 2 T36 2 T42 2 T48 2 V32 H0 Z"/></g>
+                </g>
+                <path class="heart-outline" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+            </a>
+
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+
+    <!-- =====================================================================
+         3. HOW WAFRA WORKS
+    ===================================================================== -->
+    <section class="how-section" id="how-it-works">
+      <div class="container">
+
+        <p class="eyebrow">How Wafra works</p>
+        <h2 class="section-title">Simple steps. Greater impact.</h2>
+
+        <div class="how-grid">
+
+          <article class="step-card">
+            <div class="step-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            </div>
+            <h3>01. Discover Food</h3>
+            <p>Browse fresh meals from local food businesses.</p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.2a1.5 1.5 0 0 0 1.5-1.1L20 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>
+            </div>
+            <h3>02. Buy or Donate</h3>
+            <p>Order for yourself or donate a meal to a charity.</p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-13 15-14 0 9-4 14-12 14"/><path d="M5 19c2-4 5-6.5 9-8"/></svg>
+            </div>
+            <h3>03. Make an Impact</h3>
+            <p>Help reduce food waste and support those in need.</p>
+          </article>
+
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- =====================================================================
+         4. EXPLORE: GOOD FOOD, GREAT DEALS
+    ===================================================================== -->
+    <section class="explore-section" id="explore">
+      <div class="container">
+
+        <div class="explore-head">
+          <div>
+            <p class="eyebrow">Explore</p>
+            <h2 class="section-title">Good food, Great Deals</h2>
+          </div>
+          <a href="explore-meals.html" class="view-all">View all <span aria-hidden="true">→</span></a>
+        </div>
+
+        <div class="chips" id="chips" role="group" aria-label="Filter meals">
+          <button type="button" class="chip active" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="chip" data-filter="meals" aria-pressed="false">Meals</button>
+          <button type="button" class="chip" data-filter="bakeries" aria-pressed="false">Bakeries</button>
+          <button type="button" class="chip" data-filter="cafes" aria-pressed="false">Cafes</button>
+          <button type="button" class="chip" data-filter="restaurants" aria-pressed="false">Restaurants</button>
+        </div>
+
+        <div class="meal-grid" id="meal-grid">
+          <!-- Live meals from verified Wafra partners are loaded from Supabase. -->
+        </div>
+
+        <p class="meal-empty" id="meal-empty">No meals available right now. Check back soon.</p>
+
+      </div>
+    </section>
+
+
+    <!-- =====================================================================
+         5. DONATE
+    ===================================================================== -->
+    <section class="donate-section" id="donate">
+      <div class="donate-card">
+
+        <img src="assets/images/food-donation-home.webp" alt="A volunteer packing meals into boxes" class="donate-image" width="1024" height="409" loading="lazy">
+
+        <div class="donate-content">
+          <p class="eyebrow">Donate</p>
+          <h2 class="section-title">Give good food<br>a second life.</h2>
+          <p class="donate-text">
+            Your donation helps get nutritious food to trusted charities and make a real difference.
+          </p>
+          <a href="donation.html" class="btn btn-dark">Donate a Meal <span aria-hidden="true">→</span></a>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- =====================================================================
+         6. FOR BUSINESSES
+    ===================================================================== -->
+    <section class="business-section" id="for-businesses">
+      <div class="container">
+
+        <div class="business-intro">
+          <p class="eyebrow">For businesses</p>
+          <h2 class="section-title">Your food business can make a difference.</h2>
+          <p class="business-text">
+            Showcase your products, reduce food waste and support a more sustainable food system.
+          </p>
+          <a href="business_signup.html" class="btn btn-dark">Join Wafra <span aria-hidden="true">→</span></a>
+        </div>
+
+        <div class="business-grid">
+
+          <article class="business-item">
+            <div class="business-icon heart-toggle" role="button" tabindex="0" aria-pressed="false" aria-label="Like">
+              <svg class="heart-svg" viewBox="0 0 24 24" aria-hidden="true">
+                <g clip-path="url(#heart-clip)"><g class="heart-water"><path class="heart-wave" d="M0 2 Q3 0 6 2 T12 2 T18 2 T24 2 T30 2 T36 2 T42 2 T48 2 V32 H0 Z"/></g></g>
+                <path class="heart-outline" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+            </div>
+            <h3>Support food donation initiatives</h3>
+            <p>Be a part of a bigger positive impact.</p>
+          </article>
+
+          <article class="business-item">
+            <div class="business-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-13 15-14 0 9-4 14-12 14"/><path d="M5 19c2-4 5-6.5 9-8"/></svg>
+            </div>
+            <h3>Offer surplus food at reduced prices</h3>
+            <p>Turn excess into value and reduce waste.</p>
+          </article>
+
+          <article class="business-item">
+            <div class="business-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
+            </div>
+            <h3>Showcase your products</h3>
+            <p>Reach more customers and grow your business.</p>
+          </article>
+
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       CART DRAWER (same slide-out cart drawer as explore-meals.html)
+  ===================================================================== -->
+  <div class="cart-overlay" id="cart-overlay"></div>
+  <aside class="cart-drawer" id="cart-drawer" aria-hidden="true" aria-label="Shopping cart">
+    <div class="cart-head">
+      <h2>Your Cart <span id="cart-count-label"></span></h2>
+      <button class="cart-close" id="cart-close" type="button" aria-label="Close cart">×</button>
+    </div>
+
+    <div class="cart-items" id="cart-items"></div>
+
+    <div class="cart-foot">
+      <div class="cart-split" id="cart-split"></div>
+      <div class="cart-subtotal"><span>Total</span><strong id="cart-subtotal">EGP 0</strong></div>
+      <button class="cart-checkout" id="cart-checkout" type="button">Proceed to Checkout →</button>
+      <button class="cart-continue" id="cart-continue" type="button">Continue shopping</button>
+    </div>
+  </aside>
+
+
+  <!-- =====================================================================
+       7. FOOTER
+  ===================================================================== -->
+  
+
+  <!-- =====================================================================
+       JAVASCRIPT
+  ===================================================================== -->
+  <script>
+    /* HEART TOGGLES (hero / business icons) */
+    document.querySelectorAll(".heart-toggle").forEach(function (heart) {
+      function toggleHeart() {
+        var selected = heart.classList.toggle("selected");
+        heart.setAttribute("aria-pressed", String(selected));
+      }
+      heart.addEventListener("click", toggleHeart);
+      heart.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          toggleHeart();
+        }
+      });
+    });
+  </script>
+
+<script src="assets/js/supabase-client.js"></script>
+<script src="assets/js/public-menu.js"></script>
+<script>
+  /* LIVE PARTNER MEALS + CART DRAWER (matches explore-meals.html card & cart behavior) */
+  (async function () {
+    var CART_KEY = "wafra_cart";
+    var CHECKOUT_KEY = "wafra_checkout";
+    var ORDER_KEY = "wafra_checkout_order";
+    var DONATION_KEY = "wafra_checkout_donation";
+    var PAYMENT_PAGE = "checkout.html";
+    var MAX_QTY = 20;
+    var DEFAULT_MODE = "buy";
+    var HOME_LIMIT = 4;
+
+    var cart = [];
+    function loadCartFromStorage() {
+      try {
+        var parsed = JSON.parse(localStorage.getItem(CART_KEY));
+        cart = Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        cart = [];
+      }
+      cart.forEach(function (i) { if (i.mode !== "donate") i.mode = "buy"; });
+    }
+    loadCartFromStorage();
+
+    var cartDrawer = document.getElementById("cart-drawer");
+    var cartOverlay = document.getElementById("cart-overlay");
+    var cartItemsBox = document.getElementById("cart-items");
+    var cartCheckout = document.getElementById("cart-checkout");
+    var liveAvailableMenuIds = null;
+
+    function saveCart() {
+      try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {}
+      window.dispatchEvent(new Event("wafra:cart-changed"));
+    }
+
+    function money(n) { return "EGP " + n; }
+
+    function make(tag, className, text) {
+      var node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function isCartItemUnavailable(item) {
+      if (!liveAvailableMenuIds) return false;
+      var m = String(item.id || "").match(/^live-(\d+)$/);
+      var mid = item.menuItemId || (m ? Number(m[1]) : null);
+      if (mid) return !liveAvailableMenuIds.has(String(mid));
+      return false;
+    }
+
+    function renderCart() {
+      cartItemsBox.innerHTML = "";
+
+      var count = 0;
+      var buyTotal = 0;
+      var donateTotal = 0;
+      var anyUnavailable = false;
+
+      cart.forEach(function (item) {
+        count += item.qty;
+        if (item.mode === "donate") donateTotal += item.price * item.qty;
+        else buyTotal += item.price * item.qty;
+
+        var unavailable = isCartItemUnavailable(item);
+        if (unavailable) anyUnavailable = true;
+
+        var row = make("div", "cart-item" + (unavailable ? " is-unavailable" : ""));
+
+        var photo = make("div", "cart-item-photo");
+        if (item.img) {
+          var img = document.createElement("img");
+          img.src = item.img;
+          img.alt = item.name;
+          img.loading = "lazy";
+          img.onerror = function () {
+            photo.classList.add("image-missing");
+            img.remove();
+          };
+          photo.appendChild(img);
+        }
+
+        var info = make("div", "cart-item-info");
+        info.appendChild(make("h3", "", item.name));
+        info.appendChild(make("span", "from", item.from));
+        if (unavailable) {
+          info.appendChild(make("span", "cart-item-unavail", "This business is not taking orders right now. Please remove this item."));
+        }
+        if (item.description) info.appendChild(make("span", "opts", item.description));
+        if (item.itemDetail) info.appendChild(make("span", "unit", item.itemDetail));
+        if (item.details) info.appendChild(make("span", "opts", item.details));
+        info.appendChild(make("span", "unit", money(item.price) + " each"));
+
+        var modeBox = make("div", "mode-toggle");
+        modeBox.setAttribute("role", "group");
+        modeBox.setAttribute("aria-label", "Buy or donate this meal");
+        [["buy", "Buy"], ["donate", "Donate"]].forEach(function (opt) {
+          var b = make("button", opt[0] === item.mode ? "active" : "", opt[1]);
+          b.type = "button";
+          b.setAttribute("aria-pressed", opt[0] === item.mode ? "true" : "false");
+          b.addEventListener("click", function () { changeMode(item, opt[0]); });
+          modeBox.appendChild(b);
+        });
+        info.appendChild(modeBox);
+
+        var qty = make("div", "qty");
+        var minus = make("button", "", "−");
+        minus.type = "button";
+        minus.setAttribute("aria-label", "Decrease quantity");
+        minus.disabled = item.qty <= 1;
+        minus.addEventListener("click", function () { changeQty(item, -1); });
+        var num = make("span", "", String(item.qty));
+        var plus = make("button", "", "+");
+        plus.type = "button";
+        plus.setAttribute("aria-label", "Increase quantity");
+        plus.disabled = item.qty >= MAX_QTY;
+        plus.addEventListener("click", function () { changeQty(item, 1); });
+        qty.appendChild(minus);
+        qty.appendChild(num);
+        qty.appendChild(plus);
+        info.appendChild(qty);
+
+        var side = make("div", "cart-item-side");
+        side.appendChild(make("div", "cart-item-total", money(item.price * item.qty)));
+        var remove = make("button", "cart-remove", "Remove");
+        remove.type = "button";
+        remove.addEventListener("click", function () { removeItem(item); });
+        side.appendChild(remove);
+
+        row.appendChild(photo);
+        row.appendChild(info);
+        row.appendChild(side);
+        cartItemsBox.appendChild(row);
+      });
+
+      if (cart.length === 0) {
+        var emptyCart = make("div", "cart-empty");
+        emptyCart.appendChild(make("strong", "", "Your cart is empty"));
+        emptyCart.appendChild(make("p", "", "Add a meal to get started."));
+        cartItemsBox.appendChild(emptyCart);
+      }
+
+      var split = document.getElementById("cart-split");
+      split.innerHTML = "";
+      if (cart.length > 0) {
+        [["Total order", buyTotal], ["Total donation", donateTotal]].forEach(function (r) {
+          var line = make("div");
+          line.appendChild(make("span", "", r[0]));
+          line.appendChild(make("span", "", money(r[1])));
+          split.appendChild(line);
+        });
+      }
+
+      document.getElementById("cart-count-label").textContent = count > 0 ? "(" + count + ")" : "";
+      document.getElementById("cart-subtotal").textContent = money(buyTotal + donateTotal);
+      cartCheckout.disabled = cart.length === 0 || anyUnavailable;
+      cartCheckout.textContent = anyUnavailable ? "Remove unavailable items to checkout" : "Proceed to Checkout →";
+    }
+
+    function addToCart(meal) {
+      loadCartFromStorage();
+      var existing = cart.find(function (i) { return i.id === meal.id && i.mode === meal.mode; });
+      if (existing) {
+        existing.qty = Math.min(MAX_QTY, existing.qty + 1);
+      } else {
+        cart.push(meal);
+      }
+      saveCart();
+      renderCart();
+    }
+
+    function changeQty(item, delta) {
+      item.qty = Math.max(1, Math.min(MAX_QTY, item.qty + delta));
+      saveCart();
+      renderCart();
+    }
+
+    function changeMode(item, newMode) {
+      if (item.mode === newMode) return;
+      var twin = cart.find(function (i) { return i !== item && i.id === item.id && i.mode === newMode; });
+      if (twin) {
+        twin.qty = Math.min(MAX_QTY, twin.qty + item.qty);
+        cart = cart.filter(function (i) { return i !== item; });
+      } else {
+        item.mode = newMode;
+      }
+      saveCart();
+      renderCart();
+    }
+
+    function removeItem(item) {
+      cart = cart.filter(function (i) { return i !== item; });
+      saveCart();
+      renderCart();
+    }
+
+    function openCart() {
+      loadCartFromStorage();
+      renderCart();
+      cartDrawer.classList.add("open");
+      cartOverlay.classList.add("open");
+      cartDrawer.setAttribute("aria-hidden", "false");
+      document.body.classList.add("modal-open");
+      document.getElementById("cart-close").focus();
+    }
+
+    function closeCart() {
+      cartDrawer.classList.remove("open");
+      cartOverlay.classList.remove("open");
+      cartDrawer.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("modal-open");
+    }
+
+    function goToPayment(list, source) {
+      var order = list.filter(function (i) { return i.mode !== "donate"; });
+      var donation = list.filter(function (i) { return i.mode === "donate"; });
+      try {
+        localStorage.setItem(CHECKOUT_KEY, JSON.stringify(list));
+        localStorage.setItem(ORDER_KEY, JSON.stringify(order));
+        localStorage.setItem(DONATION_KEY, JSON.stringify(donation));
+        localStorage.setItem("wafra_checkout_source", source === "direct" ? "direct" : "cart");
+      } catch (e) {}
+      window.location.href = PAYMENT_PAGE;
+    }
+
+    function addAndShowCart(item) {
+      addToCart(item);
+      openCart();
+    }
+
+    document.getElementById("cart-close").addEventListener("click", closeCart);
+    document.getElementById("cart-continue").addEventListener("click", closeCart);
+    cartOverlay.addEventListener("click", closeCart);
+    cartCheckout.addEventListener("click", function () {
+      if (cart.length > 0) goToPayment(cart, "cart");
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && cartDrawer.classList.contains("open")) closeCart();
+    });
+    window.addEventListener("storage", function (e) {
+      if (e.key === CART_KEY) { loadCartFromStorage(); renderCart(); }
+    });
+
+    renderCart();
+
+    /* Load live partner meals and wire identical cards + working category chips */
+    var empty = document.getElementById("meal-empty");
+    var grid = document.getElementById("meal-grid");
+    var chips = document.querySelectorAll(".chip");
+    var activeFilter = "all";
+    var allHomeCards = [];
+
+    function applyHomeFilter(filter) {
+      activeFilter = filter || "all";
+      var shown = 0;
+
+      chips.forEach(function (other) {
+        var active = other.dataset.filter === activeFilter;
+        other.classList.toggle("active", active);
+        other.setAttribute("aria-pressed", String(active));
+      });
+
+      allHomeCards.forEach(function (card) {
+        var matches = activeFilter === "all" || card.dataset.cats.split(" ").indexOf(activeFilter) !== -1;
+        var show = matches && shown < HOME_LIMIT;
+        card.hidden = !show;
+        if (show) shown++;
+      });
+
+      if (empty) {
+        if (shown === 0) {
+          empty.textContent = allHomeCards.length
+            ? "No meals in this category yet."
+            : "No meals available right now. Check back soon.";
+        }
+        empty.classList.toggle("show", shown === 0);
+      }
+    }
+
+    chips.forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        applyHomeFilter(chip.dataset.filter);
+      });
+    });
+
+    if (!window.WafraPublicMenu) {
+      if (empty) empty.classList.add("show");
+      return;
+    }
+
+    var results = await Promise.all([
+      window.WafraPublicMenu.fetchPartners(),
+      window.WafraPublicMenu.fetchItems()
+    ]);
+    var partners = results[0] || [];
+    var items = results[1] || [];
+
+    liveAvailableMenuIds = new Set(items.map(function (it) { return String(it.id); }));
+    renderCart();
+
+    if (!items.length) {
+      if (empty) empty.classList.add("show");
+      return;
+    }
+
+    var partnerById = {};
+    partners.forEach(function (p) { partnerById[String(p.id)] = p; });
+
+    function categoriesForItem(item) {
+      var cats = ["meals"];
+      var partner = partnerById[String(item.partnerId)] || {};
+      var text = [partner.businessType, partner.businessCategory, item.business, item.name, item.description].join(" ").toLowerCase();
+      if (/baker|pastr|bread|croissant|cake|dessert|sweet|donut|tart|patisserie/.test(text)) cats.push("bakeries");
+      if (/cafe|café|coffee|espresso|latte|tea|juice|smoothie|drink|beverage/.test(text)) cats.push("cafes");
+      if (/restaurant|grill|kitchen|burger|pizza|shawarma|chicken|pasta|salad|bowl|rice|sushi|seafood|fast\s*food|diner|bistro|eatery/.test(text) || cats.length === 1) {
+        cats.push("restaurants");
+      }
+      return cats.join(" ");
+    }
+
+    function mealFromCard(card) {
+      var name = card.querySelector("h3").textContent.trim();
+      var photo = card.querySelector(".meal-photo img");
+      var fromText = card.querySelector(".from").textContent.trim();
+      var cityFromLabel = fromText.indexOf(" · ") !== -1 ? fromText.split(" · ").slice(1).join(" · ").trim() : "";
+      var menuItemId = Number(card.dataset.menuItemId) || null;
+      var partnerId = Number(card.dataset.partnerId) || null;
+      return {
+        id: menuItemId ? ("live-" + menuItemId) : name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+        menuItemId: menuItemId,
+        partnerId: partnerId,
+        name: name,
+        from: fromText,
+        city: card.dataset.city || cityFromLabel,
+        price: parseFloat(card.querySelector(".meal-price").textContent.replace(/[^0-9.]/g, "")),
+        img: photo ? photo.getAttribute("src").replace(/\\/g, "/") : "",
+        qty: 1,
+        mode: DEFAULT_MODE,
+        details: ""
+      };
+    }
+
+    var esc = window.WafraPublicMenu.escapeHtml;
+    var fragment = document.createDocumentFragment();
+    var heartPath = "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z";
+
+    items.forEach(function (item) {
+      var key = "live-" + item.id;
+      var card = document.createElement("article");
+      card.className = "meal-card live-meal";
+      card.dataset.meal = key;
+      card.dataset.menuItemId = String(item.id || "");
+      card.dataset.partnerId = String(item.partnerId || "");
+      card.dataset.city = item.city || "";
+      card.dataset.pro = item.isPro ? "1" : "0";
+      card.dataset.cats = categoriesForItem(item);
+
+      var photo = item.imageUrl || "assets/images/food-donation-home.webp";
+      var from = item.city ? item.business + " · " + item.city : item.business;
+      var descText = String(item.description || "").trim();
+      var hasLongDetails = descText.length > 60 || String(item.name || "").trim().length > 42;
+      var proPhotoBadge = item.isPro ? '<span class="pro-badge-photo" aria-label="Pro partner">Pro</span>' : '';
+
+      card.innerHTML =
+        '<div class="meal-photo">' + proPhotoBadge + '<img src="' + esc(photo) + '" alt="' + esc(item.name) + '" loading="lazy">' +
+        '<button class="fav-btn" type="button" aria-label="Save ' + esc(item.name) + '" aria-pressed="false">' +
+        '<svg viewBox="0 0 24 24"><path d="' + heartPath + '"/></svg></button></div>' +
+        '<div class="meal-body"><h3>' + esc(item.name) + '</h3>' +
+        '<span class="from">' + esc(from) + "</span>" +
+        '<p class="live-desc">' + (descText ? esc(descText) : '&nbsp;') + "</p>" +
+        '<span class="meal-more-hint' + (hasLongDetails ? '' : ' is-empty') + '">See full details</span>' +
+        '<div class="meal-card-foot">' +
+        '<p class="meal-price">' + esc(item.priceLabel) + "</p>" +
+        '<button class="select-item" type="button">Add to Cart</button>' +
+        '</div></div>';
+
+      card.querySelector(".fav-btn").addEventListener("click", function (event) {
+        event.stopPropagation();
+        var selected = this.classList.toggle("selected");
+        this.setAttribute("aria-pressed", String(selected));
+      });
+
+      card.querySelector(".select-item").addEventListener("click", function (event) {
+        event.stopPropagation();
+        addAndShowCart(mealFromCard(card));
+      });
+
+      card.addEventListener("click", function (event) {
+        if (event.target.closest("button, a")) return;
+        window.WafraPublicMenu.openMealModal(item, {
+          actionLabel: "Add to Cart",
+          onAction: function () {
+            addAndShowCart(mealFromCard(card));
+          }
+        });
+      });
+
+      fragment.appendChild(card);
+      allHomeCards.push(card);
+    });
+
+    grid.appendChild(fragment);
+    applyHomeFilter(activeFilter);
+  })();
+</script>
+<div id="site-footer"></div>
+</body>
+</html>

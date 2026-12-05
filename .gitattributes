@@ -1,0 +1,11 @@
+# Ensure Windows batch scripts always use CRLF even after Download ZIP or git clone
+*.bat text eol=crlf
+
+# Shell scripts and source files use LF
+*.sh text eol=lf
+*.cjs text eol=lf
+*.js text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.md text eol=lf
+*.json text eol=lf

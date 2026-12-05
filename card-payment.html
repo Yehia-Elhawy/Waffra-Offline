@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en" class="auth-pending">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Wafra | Secure Card Payment</title>
+
+  <!-- Google Fonts: DM Sans (body) + Kaf Gulzar (headings) -->
+  <link rel="stylesheet" href="assets/css/demo-payment.css">
+
+  <style>
+    /* =====================================================================
+       1. VARIABLES & GLOBAL RESET
+    ===================================================================== */
+
+    :root{
+      --cream: #F6F5EB;
+      --cream-dark: #F5F2E9;
+      --green: #213A27;
+      --green-dark: #182B1D;
+      --green-light: #7D8866;
+      --sage: #DCE1D4;
+      --sage-card: #E5E6D4;
+      --lime: #E6F8C1;
+      --pink: #FA4278;
+      --red: #E5253D;
+
+      /* Side space shared by the navbar and the checkout content,
+         so the logo, the content and the icons line up */
+      --gutter: clamp(16px, 4vw, 64px);
+
+      --font-body: 'DM Sans', sans-serif;
+      --font-display: 'Kaf Gulzar', Georgia, serif;
+    }
+
+    *{ margin: 0; padding: 0; box-sizing: border-box; }
+
+    html{
+      scroll-behavior: smooth;
+      scroll-padding-top: 90px;
+    }
+
+    body{
+      font-family: var(--font-body);
+      background: var(--cream);
+      color: var(--green);
+      overflow-x: hidden;
+    }
+
+    img{ display: block; max-width: 100%; }
+    a{ color: inherit; text-decoration: none; }
+    button{ font-family: inherit; cursor: pointer; }
+    [hidden]{ display: none !important; }
+
+    .container{
+      width: min(1200px, calc(100% - 48px));
+      margin: 0 auto;
+    }
+
+
+    /* =====================================================================
+       2. SHARED TEXT STYLES
+    ===================================================================== */
+
+    .section-title{
+      font-family: var(--font-display);
+      font-size: clamp(36px, 4.2vw, 56px);
+      font-weight: 400;
+      line-height: 1.2;
+    }
+
+    .eyebrow{
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+    }
+
+
+    /* =====================================================================
+       3. NAVBAR
+    ===================================================================== */
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    
+
+    
+
+    
+
+    /* --- Logged-in icons: notifications + account --- */
+
+    .icon-button{
+      position: relative;
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--green);
+      border-radius: 9px;
+      background: transparent;
+      color: var(--green);
+      transition: background 0.25s ease;
+    }
+
+    .icon-button:hover{ background: var(--sage); }
+
+    /* Small dot = unread notifications (remove the span when there are none) */
+    .notif-dot{
+      position: absolute;
+      top: 5px;
+      right: 6px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green-light);
+      border: 1.5px solid var(--cream);
+    }
+
+    .profile-button{
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: none;
+      border-radius: 9px;
+      background: var(--green);
+      color: var(--cream);
+      transition: background 0.25s ease, transform 0.25s ease;
+    }
+
+    .profile-button:hover{ background: var(--green-dark); transform: translateY(-1px); }
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    
+
+
+    /* =====================================================================
+       4. BUTTONS (same as index.html, green variant)
+    ===================================================================== */
+
+    .main-button,
+    .secondary-button{
+      min-height: 55px;
+      padding: 0 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      transition: all 0.25s ease;
+    }
+
+    .main-button{
+      background: var(--green);
+      color: var(--cream);
+      border: 1px solid var(--green);
+    }
+
+    .main-button:hover{
+      background: var(--green-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+    }
+
+    .secondary-button{
+      background: transparent;
+      color: var(--green);
+      border: 1px solid var(--green);
+    }
+
+    .secondary-button:hover{
+      background: var(--sage);
+      transform: translateY(-2px);
+    }
+
+    /* =====================================================================
+       11. FOOTER (same as index.html)
+    ===================================================================== */
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    
+    
+
+    
+
+    /* =====================================================================
+       FLOW: shared pieces for payment / card payment / tracking pages
+    ===================================================================== */
+
+    .flow-page{ padding: clamp(32px, 4vw, 52px) 0 clamp(68px, 7vw, 105px); }
+
+    .flow-container{
+      width: min(1100px, calc(100% - 64px));
+      margin: 0 auto;
+    }
+
+    .flow-container.narrow{ width: min(700px, calc(100% - 48px)); }
+
+    .back-button{
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      height: 44px;
+      padding: 0 18px;
+      border: 1px solid var(--green);
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.25s ease;
+    }
+
+    .back-button:hover{ background: var(--sage); }
+
+    .page-head{
+      max-width: 640px;
+      margin: 30px auto clamp(40px, 5vw, 60px);
+      text-align: center;
+    }
+
+    .head-icon{
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 18px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--sage);
+    }
+
+    .page-head .eyebrow{ margin-bottom: 12px; color: #526055; }
+
+    .lead{
+      max-width: 470px;
+      margin: 16px auto 0;
+      color: #526055;
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    .pill{
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 20px;
+      padding: 7px 16px;
+      border-radius: 30px;
+      background: var(--sage);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .panel{
+      padding: clamp(22px, 3vw, 32px);
+      border: 1px solid var(--sage);
+      border-radius: 20px;
+      background: #FBFAF4;
+      box-shadow: 0 18px 45px rgba(33, 58, 39, .08);
+    }
+
+    .panel-title{
+      font-family: var(--font-display);
+      font-size: clamp(24px, 2.6vw, 30px);
+      font-weight: 400;
+      line-height: 1.2;
+    }
+
+    .panel-sub{ margin-top: 6px; color: #526055; font-size: 13px; }
+
+    /* Summary rows (Payment Summary, Pay Together...) */
+    .sum-row{
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 20px;
+      margin-bottom: 12px;
+      color: #435247;
+      font-size: 14px;
+    }
+
+    .sum-row span:last-child{ text-align: right; font-weight: 600; color: var(--green); }
+    .sum-row .muted{ color: #526055; font-size: 12.5px; font-weight: 400; }
+
+    .sum-row.total{
+      margin: 18px 0 0;
+      padding-top: 18px;
+      border-top: 1px solid var(--sage);
+      align-items: center;
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .sum-row.total span:first-child{ white-space: nowrap; }
+    .sum-row.total span:last-child{ font-size: 20px; font-weight: 700; }
+
+    /* One meal line (compact cart row) */
+    .order-line{
+      display: grid;
+      grid-template-columns: 56px 1fr auto auto;
+      align-items: center;
+      gap: 18px;
+      padding: 12px 22px 12px 12px;
+      margin-bottom: 12px;
+      border: 1px solid var(--sage);
+      border-radius: 14px;
+      background: #FBFAF4;
+    }
+
+    .order-line img{
+      width: 56px;
+      height: 56px;
+      border-radius: 9px;
+      object-fit: cover;
+      background: var(--sage);
+    }
+
+    .order-line .name{ font-size: 15px; font-weight: 700; }
+    .order-line .biz{ margin-top: 2px; color: #526055; font-size: 12px; }
+    .order-line .unit{ color: #526055; font-size: 13px; white-space: nowrap; }
+    .order-line .line-total{ color: #526055; font-size: 12px; white-space: nowrap; text-align: right; }
+    .order-line .line-total strong{ margin-left: 6px; color: var(--green); font-size: 16px; }
+
+    .text-link{
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: underline;
+      white-space: nowrap;
+    }
+
+    .radio-dot{
+      width: 20px;
+      height: 20px;
+      flex: 0 0 20px;
+      border: 1.5px solid var(--green-light);
+      border-radius: 50%;
+    }
+
+    .selected > .radio-dot{
+      border-color: var(--green);
+      background: var(--green);
+      box-shadow: inset 0 0 0 4px #fff;
+    }
+
+    /* Little toast for sample actions */
+    .toast{
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      z-index: 2000;
+      padding: 13px 22px;
+      border-radius: 12px;
+      background: var(--green);
+      color: var(--cream);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, .2);
+      opacity: 0;
+      transform: translate(-50%, 16px);
+      pointer-events: none;
+      transition: opacity .25s ease, transform .25s ease;
+    }
+
+    .toast.show{ opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 600px){
+      .flow-container{ width: calc(100% - 32px); }
+      .flow-container.narrow{ width: calc(100% - 32px); }
+      .order-line{ grid-template-columns: 48px 1fr; gap: 6px 14px; padding: 12px; }
+      .order-line img{ width: 48px; height: 48px; grid-row: span 3; }
+      .order-line .unit, .order-line .line-total{ grid-column: 2; text-align: left; }
+    }
+
+    /* =====================================================================
+       CARD PAYMENT PAGE
+    ===================================================================== */
+
+    .pay-summary .panel-title{ margin-bottom: 22px; }
+
+    .card-form{ margin-top: 20px; }
+
+    .card-form .panel-sub{ margin-bottom: 24px; }
+
+    .cc-field{ margin-bottom: 18px; }
+
+    .cc-field label{
+      display: block;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .cc-input{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 50px;
+      padding: 0 16px;
+      border: 1px solid #C9D0BE;
+      border-radius: 12px;
+      background: #fff;
+      transition: border-color .25s ease, box-shadow .25s ease;
+    }
+
+    .cc-input:focus-within{ border-color: var(--green); box-shadow: 0 0 0 3px rgba(33, 58, 39, .08); }
+    .cc-field.has-error .cc-input{ border-color: var(--red); }
+
+    .cc-input input{
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--green);
+      font-family: var(--font-body);
+      font-size: 15px;
+      letter-spacing: .3px;
+    }
+
+    .cc-input input::placeholder{ color: #8C968A; }
+
+    .brand-badge{
+      flex: 0 0 auto;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: var(--sage);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .info-dot{
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      color: #526055;
+      cursor: help;
+    }
+
+    .cc-row{ display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    .field-error{ min-height: 0; margin-top: 6px; color: var(--red); font-size: 12px; }
+    .field-error:empty{ display: none; }
+
+    .save-card{
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin: 8px 0 22px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .save-card input{
+      width: 18px;
+      height: 18px;
+      flex: 0 0 18px;
+      margin-top: 2px;
+      accent-color: var(--green);
+    }
+
+    .save-card small{ display: block; margin-top: 3px; color: #526055; font-size: 12px; }
+
+    .secure-strip{
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: var(--sage-card);
+      color: #435247;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .pay-submit{
+      width: 100%;
+      min-height: 58px;
+      margin-top: 22px;
+      border-radius: 14px;
+      font-size: 17px;
+      font-weight: 600;
+      box-shadow: 0 12px 26px rgba(33, 58, 39, .25);
+    }
+
+    .pay-submit:disabled{ opacity: .7; cursor: wait; transform: none; }
+
+    .spinner{
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(246, 245, 235, .35);
+      border-top-color: var(--cream);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+
+    @keyframes spin{ to { transform: rotate(360deg); } }
+
+    .fine{ margin-top: 12px; color: #526055; font-size: 12px; text-align: center; }
+
+    .form-alert{
+      margin-bottom: 18px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: #FDECEE;
+      color: #A11A2B;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    @media (max-width: 480px){
+      .cc-row{ grid-template-columns: 1fr; gap: 0; }
+    }
+
+    /* =====================================================================
+       RESPONSIVE: navbar + footer (same as checkout.html)
+    ===================================================================== */
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    @media (prefers-reduced-motion: reduce){
+      *, *::before, *::after{
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+  <link rel="icon" type="image/png" href="assets/images/Wafra-Favicon.png">
+  <link rel="apple-touch-icon" href="assets/images/Wafra-Favicon.png">
+  <!-- Keep the card-payment shell hidden until Supabase confirms a signed-in user. -->
+  <style>html.auth-pending body{ visibility: hidden !important; }</style>
+  <link rel="stylesheet" href="assets/css/site-chrome.css">
+</head>
+
+<body>
+<div id="site-header"></div>
+<script src="assets/js/site-chrome.js" defer></script>
+
+  <!-- ===================================================================
+       1. NAVBAR (same as index.html)
+  =================================================================== -->
+  
+
+  <main>
+
+    <section class="flow-page">
+      <div class="flow-container narrow">
+
+        <a href="payment.html" class="back-button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg>
+          Back to Payment
+        </a>
+
+        <div class="page-head">
+          <div class="head-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+          </div>
+          <h1 class="section-title">Secure Card Payment</h1>
+          <p class="lead">Enter your card details below to complete your payment securely.</p>
+          <p class="demo-payment-note" role="note"><strong>Demo payment, no real money.</strong> This is a graduation project; no payment gateway is connected.</p>
+          <span class="pill">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+            Your payment information is processed securely.
+          </span>
+        </div>
+
+        <!-- Payment summary -->
+        <div class="panel pay-summary">
+          <h2 class="panel-title">Payment Summary</h2>
+          <div id="summary-rows"></div>
+        </div>
+
+        <!-- Card details
+             NOTE: this is a front-end prototype. In production, use your payment
+             provider's secure card fields (e.g. Paymob / Stripe) so card data
+             never touches your own server or storage. -->
+        <form class="panel card-form" id="card-form" novalidate>
+          <h2 class="panel-title">Card Details</h2>
+          <p class="panel-sub">All fields are required.</p>
+
+          <p class="form-alert" id="form-alert" role="alert" hidden></p>
+
+          <div class="cc-field" id="f-name">
+            <label for="cc-name">Cardholder Name</label>
+            <div class="cc-input">
+              <input type="text" id="cc-name" autocomplete="cc-name" placeholder="Name as shown on card">
+            </div>
+            <p class="field-error" id="err-name"></p>
+          </div>
+
+          <div class="cc-field" id="f-number">
+            <label for="cc-number">Card Number</label>
+            <div class="cc-input">
+              <input type="text" id="cc-number" inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000" maxlength="19">
+              <span class="brand-badge" id="brand-badge">Visa · Mastercard</span>
+            </div>
+            <p class="field-error" id="err-number"></p>
+          </div>
+
+          <div class="cc-row">
+            <div class="cc-field" id="f-expiry">
+              <label for="cc-expiry">Expiry Date</label>
+              <div class="cc-input">
+                <input type="text" id="cc-expiry" inputmode="numeric" autocomplete="cc-exp" placeholder="MM / YY" maxlength="7">
+              </div>
+              <p class="field-error" id="err-expiry"></p>
+            </div>
+
+            <div class="cc-field" id="f-cvc">
+              <label for="cc-cvc">Security Code</label>
+              <div class="cc-input">
+                <input type="password" id="cc-cvc" inputmode="numeric" autocomplete="cc-csc" placeholder="•••" maxlength="4">
+                <span class="info-dot" title="The 3 digits on the back of your card (4 on the front for some cards)">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+                </span>
+              </div>
+              <p class="field-error" id="err-cvc"></p>
+            </div>
+          </div>
+
+          <label class="save-card">
+            <input type="checkbox" id="save-card">
+            <span>
+              Save this card for future payments.
+              <small>Only if you choose to, and only through our payment provider.</small>
+            </span>
+          </label>
+
+          <p class="secure-strip">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+            Your card details are handled securely by our payment provider.
+          </p>
+
+          <button type="submit" class="main-button pay-submit" id="pay-submit">Pay EGP 0</button>
+          <p class="fine" id="fine-print">The final amount may include applicable charges according to the delivery rules.</p>
+        </form>
+
+      </div>
+    </section>
+
+  </main>
+
+
+  <!-- ===================================================================
+       4. FOOTER (same as index.html)
+  =================================================================== -->
+  
+
+  <!-- Card payment requires a signed-in account. -->
+  <script src="assets/js/supabase-client.js"></script>
+  <script src="assets/js/supabase-order-flow.js"></script>
+  <script src="assets/js/wafra-store.js"></script>
+  <script>
+    (function () {
+      var next = window.location.pathname + window.location.search;
+      var loginUrl = "login.html?next=" + encodeURIComponent(next);
+
+      function deny() {
+        window.location.replace(loginUrl);
+      }
+
+      if (!window.sb) {
+        deny();
+        return;
+      }
+
+      window.sb.auth.getUser().then(function (result) {
+        if (!result || !result.data || !result.data.user) {
+          deny();
+          return;
+        }
+        document.documentElement.classList.remove("auth-pending");
+      }).catch(deny);
+
+      window.sb.auth.onAuthStateChange(function (event, session) {
+        if (event === "SIGNED_OUT" || !session) deny();
+      });
+    })();
+  </script>
+
+  <script>
+
+    // Shared store & order helpers loaded from assets/js/wafra-store.js (window.Wafra)
+
+    Wafra.syncOrderNotifications();
+    Wafra.updateNotifDot();
+
+
+    /* -----------------------------------------------------------------
+       CARD PAYMENT PAGE
+       Reads the order saved by payment.html, validates the card form,
+       then marks the order as paid and opens the tracking page.
+    ----------------------------------------------------------------- */
+
+    (function () {
+
+      const $ = function (id) { return document.getElementById(id); };
+
+      // The order from payment.html (or built from the cart if the page was opened directly)
+      let order = Wafra.read("wafraOrder", null);
+
+      if (!order) {
+        const cart = Wafra.getCart();
+        if (!cart.personal.length && !cart.donation.length) { window.location.replace("checkout.html"); return; }
+        order = {
+          id: "WF-1024",
+          personal: cart.personal,
+          donation: cart.donation,
+          personalTotal: Wafra.subtotal(cart.personal),
+          donationTotal: Wafra.subtotal(cart.donation),
+          method: "card",
+          combined: cart.personal.length > 0 && cart.donation.length > 0,
+          address: cart.personal.length ? Wafra.getAddress() : null,
+          directions: "",
+          choice: cart.donation.length ? Wafra.getChoice() : null,
+          paid: false,
+          placedAt: null
+        };
+      }
+
+      // Already submitted or paid? Go straight to tracking
+      if (order.paid || order.cardSubmitted || order.awaitingAdminConfirmation) { window.location.replace("track-delivery.html"); return; }
+
+      const hasPersonal = order.personal.length > 0;
+      let total = order.personalTotal + order.donationTotal;
+      let payLabel = "Pay " + Wafra.money(total);
+
+      Wafra.syncSupabaseProfile(function (updatedProfile, realName) {
+        if (hasPersonal && order.address) {
+          var cur = String(order.address.fullName || "").trim();
+          if (!cur || /^sarah?\s+ahmed$/i.test(cur) || cur === "User" || cur === "Wafra User") {
+            order.address.fullName = realName;
+            Wafra.write("wafraOrder", order);
+          }
+        }
+      });
+
+      // ---------- Summary ----------
+      function renderCardSummary() {
+        total = order.personalTotal + order.donationTotal;
+        let rows = "";
+        if (hasPersonal) rows += Wafra.rowHTML("Personal Order Subtotal", Wafra.money(order.personalTotal));
+        if (order.donation.length) rows += Wafra.rowHTML("Donation Subtotal", Wafra.money(order.donationTotal));
+        if (hasPersonal) rows += Wafra.rowHTML("Delivery Fee", "According to the applicable delivery rules", true);
+        rows += '<div class="sum-row total"><span>Total Amount to Pay</span><span>' +
+                Wafra.money(total) + (hasPersonal ? " + applicable charges" : "") + '</span></div>';
+        $("summary-rows").innerHTML = rows;
+
+        payLabel = "Pay " + Wafra.money(total);
+        if (!$("pay-submit").disabled) $("pay-submit").textContent = payLabel;
+      }
+
+      renderCardSummary();
+      if (!hasPersonal) $("fine-print").textContent = "Meal donations are food items purchased for donation, not a monetary donation to Wafra.";
+
+      // Re-verify live server prices on load
+      (async function hydrateCardOrder() {
+        if (!window.WafraOrderFlow) return;
+        try {
+          const [pHyd, dHyd] = await Promise.all([
+            window.WafraOrderFlow.hydrateItems(order.personal),
+            window.WafraOrderFlow.hydrateItems(order.donation)
+          ]);
+          order.personal = pHyd.items;
+          order.donation = dHyd.items;
+          order.personalTotal = Wafra.subtotal(order.personal);
+          order.donationTotal = Wafra.subtotal(order.donation);
+          renderCardSummary();
+
+          const bad = pHyd.unavailable.concat(dHyd.unavailable);
+          if (bad.length) {
+            $("form-alert").textContent = "Some items in your order are no longer available (" + bad.map(function (b) { return b.name; }).join(", ") + "). Please return to Checkout.";
+            $("form-alert").hidden = false;
+            $("pay-submit").disabled = true;
+          }
+        } catch (e) {}
+      })();
+
+      // ---------- Input formatting ----------
+      const nameInput   = $("cc-name");
+      const numberInput = $("cc-number");
+      const expiryInput = $("cc-expiry");
+      const cvcInput    = $("cc-cvc");
+      const badge       = $("brand-badge");
+
+      function digits(value) { return value.replace(/\D/g, ""); }
+
+      function brandOf(number) {
+        if (/^4/.test(number)) return "Visa";
+        if (/^(5[1-5]|2[2-7])/.test(number)) return "Mastercard";
+        return "";
+      }
+
+      numberInput.addEventListener("input", function () {
+        const d = digits(this.value).slice(0, 16);
+        this.value = d.replace(/(\d{4})(?=\d)/g, "$1 ");
+        badge.textContent = brandOf(d) || "Visa · Mastercard";
+        clearError("number");
+      });
+
+      expiryInput.addEventListener("input", function (e) {
+        let d = digits(this.value).slice(0, 4);
+        if (d.length === 1 && Number(d) > 1) d = "0" + d;               // "4" → "04"
+        const deleting = e.inputType && e.inputType.indexOf("delete") === 0;
+        this.value = d.length >= 3 || (d.length === 2 && !deleting) ? d.slice(0, 2) + " / " + d.slice(2) : d;
+        clearError("expiry");
+      });
+
+      cvcInput.addEventListener("input", function () {
+        this.value = digits(this.value).slice(0, 4);
+        clearError("cvc");
+      });
+
+      nameInput.addEventListener("input", function () { clearError("name"); });
+
+      // ---------- Validation ----------
+      function luhn(number) {
+        let sum = 0;
+        for (let i = 0; i < number.length; i++) {
+          let n = Number(number[number.length - 1 - i]);
+          if (i % 2 === 1) { n *= 2; if (n > 9) n -= 9; }
+          sum += n;
+        }
+        return sum % 10 === 0;
+      }
+
+      function setError(key, message) {
+        $("f-" + key).classList.add("has-error");
+        $("err-" + key).textContent = message;
+      }
+
+      function clearError(key) {
+        $("f-" + key).classList.remove("has-error");
+        $("err-" + key).textContent = "";
+        $("form-alert").hidden = true;
+      }
+
+      function validate() {
+        let ok = true;
+
+        const name = nameInput.value.trim();
+        if (name.length < 3 || !/^[\p{L} .'-]+$/u.test(name)) {
+          setError("name", "Please enter the name exactly as it appears on your card.");
+          ok = false;
+        }
+
+        const number = digits(numberInput.value);
+        if (number.length !== 16 || !luhn(number)) {
+          setError("number", "Please enter a valid 16-digit card number.");
+          ok = false;
+        } else if (!brandOf(number)) {
+          setError("number", "We currently accept Visa and Mastercard only.");
+          ok = false;
+        }
+
+        const exp = digits(expiryInput.value);
+        const month = Number(exp.slice(0, 2));
+        const year  = 2000 + Number(exp.slice(2, 4));
+        const now   = new Date();
+        if (exp.length !== 4 || month < 1 || month > 12) {
+          setError("expiry", "Use the format MM / YY.");
+          ok = false;
+        } else if (year < now.getFullYear() || (year === now.getFullYear() && month < now.getMonth() + 1)) {
+          setError("expiry", "This card has expired.");
+          ok = false;
+        }
+
+        if (!/^\d{3,4}$/.test(cvcInput.value)) {
+          setError("cvc", "Enter the 3 or 4 digit code.");
+          ok = false;
+        }
+
+        return ok;
+      }
+
+      // ---------- Submit ----------
+      $("card-form").addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        if (!validate()) {
+          $("form-alert").textContent = "Please check the highlighted fields.";
+          $("form-alert").hidden = false;
+          const firstError = document.querySelector(".cc-field.has-error input");
+          if (firstError) firstError.focus();
+          return;
+        }
+
+        if (!window.WafraOrderFlow) {
+          $("form-alert").textContent = "Order service is unavailable right now. Please refresh and try again.";
+          $("form-alert").hidden = false;
+          return;
+        }
+
+        // Capture brand ONLY, then immediately wipe card number, expiry, and CVC
+        const cardBrand = brandOf(digits(numberInput.value)) || "Card";
+        numberInput.value = "";
+        cvcInput.value = "";
+        expiryInput.value = "";
+
+        const button = $("pay-submit");
+        button.disabled = true;
+        button.innerHTML = '<span class="spinner" aria-hidden="true"></span> Processing payment…';
+        $("form-alert").hidden = true;
+
+        try {
+          const res = await window.WafraOrderFlow.submitOrderToSupabase({
+            personal: order.personal,
+            donation: order.donation,
+            method: "card_demo",
+            choice: order.choice || null
+          });
+
+          order.id = res.primaryOrderId;
+          order.dbOrderIds = res.dbOrderIds;
+          order.dbPaymentIds = res.dbPaymentIds;
+          order.dbDonationIds = res.dbDonationIds;
+          order.personal = res.personal;
+          order.donation = res.donation;
+          order.personalTotal = res.serverPersonalTotal;
+          order.donationTotal = res.serverDonationTotal;
+          order.paid = false;
+          order.cardSubmitted = true;
+          order.awaitingAdminConfirmation = true;
+          order.adminStatus = "pending";
+          order.confirmedAt = null;
+          order.method = "card";
+          order.cardBrand = cardBrand;
+          order.placedAt = Date.now();
+
+          Wafra.write("wafraOrder", order);
+          Wafra.recordOrder(order);
+          Wafra.clearCart();
+
+          window.location.href = "track-delivery.html";
+        } catch (err) {
+          $("form-alert").textContent = window.WafraOrderFlow.friendlyOrderError(err);
+          $("form-alert").hidden = false;
+          button.disabled = false;
+          button.textContent = payLabel;
+        }
+      });
+
+    })();
+
+  </script>
+
+<div id="site-footer"></div>
+</body>
+</html>

@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Create Your Business Account – Wafra</title>
+  <style>
+:root{--bg:#f4f1ea;--surface:#faf8f4;--ink:#213A27;--muted:#7b8074;--line:#dcd7ca;--green:#1e2b22;--green2:#4f6b3d;--onGreen:#f4f1ea;--err:#b3382c;--hero:#1f3a2c;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+html{scroll-padding-top:env(safe-area-inset-top,0px);}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;}
+.wrap{display:grid;grid-template-columns:1fr 1fr;min-height:calc(100vh - 76px);align-items:start;}
+main{padding:44px clamp(24px,4vw,56px) 56px;max-width:560px;width:100%;margin:0 auto;}
+h1{font:500 32px/1.2 Newsreader,Georgia,serif;margin:0 0 6px;}
+.sub{color:var(--muted);margin:0 0 28px;}
+section{border-top:1px solid var(--line);padding:26px 0;}
+h3{font:500 22px Newsreader,Georgia,serif;margin:0 0 4px;}
+h4{font:600 14px Inter,sans-serif;color:var(--green2);margin:18px 0 10px;}
+.hint{color:var(--muted);font-size:13px;margin:0 0 16px;}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.full{grid-column:1/-1;}
+label{display:block;font-size:13px;font-weight:500;margin-bottom:6px;}
+.req{color:var(--err);}
+.opt{font-size:11px;font-weight:400;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:1px 7px;margin-left:6px;}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px 12px;outline:none;transition:border-color .15s;}
+textarea{min-height:90px;resize:vertical;}
+input:focus,select:focus,textarea:focus,button:focus-visible,.drop:focus-within{border-color:var(--green2);box-shadow:0 0 0 3px color-mix(in srgb,var(--green2) 25%,transparent);}
+.field.bad input,.field.bad select,.field.bad textarea{border-color:var(--err);}
+.msg{display:none;color:var(--err);font-size:12px;margin-top:4px;}
+.field.bad .msg{display:block;}
+.pw{position:relative;}
+.pw button{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--muted);cursor:pointer;font-size:12px;padding:6px;}
+.pw input{padding-right:52px;}
+.doc{display:flex;align-items:center;gap:14px;border:1px dashed var(--line);border-radius:12px;padding:14px;margin-bottom:12px;background:var(--bg);}
+.doc.done{border:1px solid var(--line);background:var(--surface);}
+.doc .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--ink);flex:none;}
+.doc.done .ic{background:var(--green);color:var(--onGreen);}
+.doc .t{flex:1;min-width:0;}
+.doc .n{font-weight:600;font-size:14px;}
+.doc .s{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.doc.done .s.ok{color:var(--green2);}
+.doc.bad{border-color:var(--err);}
+.acts{display:flex;flex-direction:column;gap:6px;}
+.btn{font:500 13px Inter,sans-serif;border-radius:9px;padding:8px 14px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink);white-space:nowrap;}
+.btn.dark{background:var(--green);color:var(--onGreen);border-color:var(--green);}
+.hidden{display:none!important;}
+.terms{display:flex;gap:10px;align-items:flex-start;font-size:14px;}
+.terms input{width:auto;margin-top:3px;}
+a{color:var(--green2);}
+.submit{width:100%;margin-top:18px;padding:14px;font-size:15px;background:var(--green);color:var(--onGreen);border:0;border-radius:10px;cursor:pointer;font-weight:600;}
+.login{text-align:center;color:var(--muted);font-size:13.5px;margin-top:14px;}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--green);color:var(--onGreen);padding:12px 18px;border-radius:10px;font-weight:500;display:none;}
+.hero{position:sticky;top:76px;height:calc(100vh - 76px);background:#1f3a2c;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,transparent 35%,rgba(31,58,44,.92) 90%);pointer-events:none;z-index:1;}
+.hero-img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center;}
+.hero-copy{position:relative;z-index:2;padding:28px 46px 46px;color:#fff;}
+.hero-copy h2{font-family:Georgia,serif;font-size:32px;font-weight:500;line-height:1.2;margin:0 0 14px;}
+.hero-copy p{max-width:300px;color:#e6ebe6;font-size:13px;line-height:1.7;margin:0;}
+
+
+
+
+
+
+@media (max-width:1000px){.wrap{min-height:calc(100vh - 68px);}.hero{top:68px;height:calc(100vh - 68px);}}
+@media (max-width:860px){.wrap{display:block;}.hero{position:relative;top:auto;height:360px;}.hero-copy{padding:24px;}}
+@media (max-width:600px){.wrap{min-height:calc(100vh - 64px);}.hero{height:300px;top:auto;}}
+@media (max-width:520px){.grid{grid-template-columns:1fr;}.doc{flex-wrap:wrap;}}
+section.first{border-top:0;padding-top:0;}
+
+/* Post-signup confirmation panel */
+.inbox{display:none;border:1px solid var(--line);border-radius:18px;padding:clamp(22px,4vw,38px);background:var(--surface);box-shadow:0 18px 45px rgba(31,58,44,.08);margin-top:8px;}
+.inbox.show{display:block;}
+.inbox-icon{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:var(--onGreen);margin-bottom:18px;}
+.inbox-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;}
+.inbox h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 14px;color:var(--ink);}
+.inbox p{font-size:14.5px;line-height:1.7;color:var(--muted);margin:0 0 12px;}
+.inbox .inbox-email{color:var(--ink);font-weight:600;overflow-wrap:anywhere;}
+.inbox .hint{font-size:13px;}
+.inbox-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;}
+.inbox-actions .btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:40px;}
+.inbox-status{min-height:20px;margin:16px 0 0!important;font-size:13px!important;}
+.inbox-status.ok{color:var(--green2);}
+.inbox-status.error{color:var(--err);}
+</style>
+  <link rel="icon" type="image/png" href="assets/images/Wafra-Favicon.png">
+  <link rel="apple-touch-icon" href="assets/images/Wafra-Favicon.png">
+  <link rel="stylesheet" href="assets/css/site-chrome.css">
+</head>
+<body>
+<div id="site-header"></div>
+<script src="assets/js/site-chrome.js" defer></script>
+<div class="wrap">
+<aside class="hero">
+  <img class="hero-img" src="assets/images/business-signup-hero.jpg" alt="Baker packing surplus pastries and meal boxes" width="853" height="1280" loading="lazy">
+  <div class="hero-copy">
+    <h2>Good food deserves<br>a second life.</h2>
+    <p>Bringing individuals, food businesses, and charitable organizations together to reduce food waste and support communities.</p>
+  </div>
+</aside>
+
+<main>
+<h1 id="page-title">Create Your Business Account</h1>
+<p class="sub" id="page-sub">Join Wafra as a food business and reach more customers while helping reduce food waste.</p>
+
+<form id="f" novalidate>
+<section class="first">
+  <!-- Owner -->
+  <h3>Owner Information</h3>  <div class="grid">
+    <div class="field full"><label>Owner's Full Name <span class="req">*</span></label><input name="owner" placeholder="Enter the owner's full name" required><div class="msg">Enter the owner's full name.</div></div>
+    <div class="field"><label>Email Address <span class="req">*</span></label><input type="email" name="email" placeholder="Enter your email address" required><div class="msg">Enter a valid email address.</div></div>
+    <div class="field"><label>Phone Number <span class="req">*</span></label><input type="tel" name="phone" placeholder="Enter your phone number" required><div class="msg">Enter your phone number.</div></div>
+    <div class="field"><label>Password <span class="req">*</span></label><div class="pw"><input type="password" id="pw" name="pw" placeholder="Create a password" minlength="8" required><button type="button" data-eye>Show</button></div><div class="msg">Use at least 8 characters.</div></div>
+    <div class="field"><label>Confirm Password <span class="req">*</span></label><div class="pw"><input type="password" id="pw2" placeholder="Re-enter your password" required><button type="button" data-eye>Show</button></div><div class="msg">Passwords don't match.</div></div>
+    <div class="field full"><label>Position / Role in Business <span class="req">*</span></label><input name="role" placeholder="e.g. Owner, General Manager" required><div class="msg">Enter your role.</div></div>
+  </div>
+</section>
+
+<section>
+  <!-- Business -->
+  <h3>Business Information</h3><p class="hint">Tell us about your business and what you offer.</p>
+  <div class="grid">
+    <div class="field full"><label>Business Name <span class="req">*</span></label><input name="bname" placeholder="Enter your business name" required><div class="msg">Enter your business name.</div></div>
+    <div class="field"><label>Business Type <span class="req">*</span></label><select name="btype" required><option value="">Select business type</option><option>Restaurant</option><option>Cafe</option><option>Bakery</option><option>Supermarket</option><option>Hotel</option><option>Catering</option></select><div class="msg">Select a business type.</div></div>
+    <div class="field"><label>Business Category <span class="req">*</span></label><select name="bcat" required><option value="">Select category</option><option>Cooked meals</option><option>Bakery &amp; pastries</option><option>Groceries</option><option>Produce</option><option>Beverages</option></select><div class="msg">Select a category.</div></div>
+    <div class="field"><label>Business Phone Number <span class="req">*</span></label><input type="tel" name="bphone" placeholder="Business phone number" required><div class="msg">Enter the business phone number.</div></div>
+    <div class="field"><label>Business Email Address <span class="opt">Optional</span></label><input type="email" name="bemail" placeholder="Business email address"></div>
+    <div class="field full"><label>Business Description <span class="req">*</span></label><textarea name="desc" placeholder="Describe your business and the food you offer" required></textarea><div class="msg">Add a short description.</div></div>
+    <div class="field full"><label>Country / City <span class="req">*</span></label><select name="city" required><option value="">Select your country and city</option><option>Egypt – Cairo</option><option>Egypt – Giza</option><option>Egypt – Alexandria</option><option>Egypt – Ismailia</option><option>Egypt – Suez</option><option>Egypt – Port Said</option></select><div class="msg">Select your country and city.</div></div>
+    <div class="field"><label>Area / District <span class="req">*</span></label><input name="area" placeholder="Enter your area or district" required><div class="msg">Enter your area.</div></div>
+    <div class="field"><label>Street Address <span class="req">*</span></label><input name="street" placeholder="Street name and details" required><div class="msg">Enter your street address.</div></div>
+    <div class="field"><label>Building Number <span class="req">*</span></label><input name="bldg" placeholder="Building number" required><div class="msg">Enter the building number.</div></div>
+    <div class="field"><label>Website <span class="opt">Optional</span></label><input type="url" name="site" placeholder="Enter website address"></div>
+    <div class="field full"><label>Social Media Page / Link <span class="opt">Optional</span></label><input type="url" name="social" placeholder="Paste your social media page link"></div>
+  </div>
+</section>
+
+<section>
+  <!-- Licenses & documents -->
+  <h3>Licenses &amp; Legal Documents</h3><p class="hint">Provide your business registration and required documents to help us verify your business.</p>
+  <h4>Business Registration Information</h4>
+  <div class="grid">
+    <div class="field full"><label>Legal Business Name <span class="req">*</span></label><input name="legal" placeholder="Enter the legal business name" required><div class="msg">Enter the legal business name.</div></div>
+    <div class="field"><label>Business Registration Number <span class="req">*</span></label><input name="regno" placeholder="Enter registration number" required><div class="msg">Enter the registration number.</div></div>
+    <div class="field"><label>Tax Registration Number <span class="req">*</span></label><input name="taxno" placeholder="Enter tax number" required><div class="msg">Enter the tax number.</div></div>
+    <div class="field"><label>Business Registration Date <span class="opt">Optional</span></label><input type="date" name="regdate"></div>
+    <div class="field"><label>Business Legal Structure <span class="opt">Optional</span></label><select name="struct"><option value="">Select legal structure</option><option>Sole proprietorship</option><option>LLC</option><option>Partnership</option><option>Corporation</option></select></div>
+  </div>
+  <h4>License Information</h4>
+  <div class="grid">
+    <div class="field full"><label>Food Establishment / Operating License Number <span class="req">*</span></label><input name="licno" placeholder="Enter license number" required><div class="msg">Enter the license number.</div></div>
+    <div class="field full"><label>License Issuing Authority <span class="req">*</span></label><input name="auth" placeholder="Enter issuing authority" required><div class="msg">Enter the issuing authority.</div></div>
+    <div class="field"><label>License Issue Date <span class="req">*</span></label><input type="date" name="issue" required><div class="msg">Select the issue date.</div></div>
+    <div class="field"><label>License Expiry Date <span class="req">*</span></label><input type="date" name="expiry" required><div class="msg">Select an expiry date after the issue date.</div></div>
+  </div>
+
+  <h4>Document Uploads</h4>
+  <p class="hint">Your selected files stay on this device until you confirm your email, then upload securely to Wafra.</p>
+  <div id="docs"></div>
+</section>
+
+<section>
+  <!-- Logo -->
+  <h3>Business Branding</h3><p class="hint">Add your business logo to help customers recognize your brand.</p>
+  <div id="logo"></div>
+</section>
+
+<section>
+  <!-- Terms & submit -->
+  <h3>Terms &amp; Conditions</h3>
+  <label class="terms" style="font-weight:400"><input type="checkbox" id="terms"><span>I agree to the <a href="#terms">Terms &amp; Conditions</a> and <a href="#privacy">Privacy Policy</a>.</span></label>
+  <div class="field" id="termsField"><div class="msg">You need to accept the terms to continue.</div></div>
+  <button class="submit" type="submit">Create Business Account</button>
+  <p class="login">Already have an account? <a href="login.html">Log in</a></p>
+</section>
+</form>
+
+<section class="inbox" id="check-inbox" aria-live="polite">
+  <div class="inbox-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
+  <h2>Check your inbox</h2>
+  <p>We sent a confirmation link to <span class="inbox-email" id="inbox-email">your email address</span>.</p>
+  <p>Open that email and click <strong>Confirm your email address</strong>. You will return to Wafra automatically and see the status of your business application.</p>
+  <p class="hint">The link can take a minute to arrive. If you do not see it, check your spam or promotions folder.</p>
+  <div class="inbox-actions">
+    <button type="button" class="btn dark" id="resend-email">Resend confirmation email</button>
+    <a class="btn" href="login.html">Back to sign in</a>
+  </div>
+  <p class="inbox-status" id="inbox-status" role="status"></p>
+</section>
+</main>
+
+</div>
+<style>
+
+
+
+
+
+
+
+
+/* لاب صغير / تابلت: اللوجو فوق والـ 4 أعمدة تحته */
+
+
+/* موبايل: عمودين جنب بعض والنص في النص زي موقعكم */
+
+
+/* Small phones: one footer column and left-aligned text */
+
+</style>
+
+<div class="toast" id="toast" role="status"></div>
+
+<!-- Supabase CDN & Client -->
+<script src="assets/js/supabase-client.js"></script>
+<script src="assets/js/business-onboarding.js"></script>
+
+<script>
+const MAX=5*1024*1024;
+const UP='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>';
+const OK='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const size=b=>b>=1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
+
+/* Reusable upload row. Empty state = dashed + "Choose file".
+   After upload = solid card, check icon, file name/size, Replace + Remove. */
+function uploader(root,{label,hint,accept,types}){
+  const state={file:null,error:''};
+  const input=document.createElement('input');input.type='file';input.accept=accept;input.className='hidden';
+  root.appendChild(input);
+  const row=document.createElement('div');root.appendChild(row);
+  function render(){
+    const f=state.file;
+    row.className='doc'+(f?' done':'')+(state.error?' bad':'');
+    row.innerHTML=f
+     ?`<div class="ic">${OK}</div><div class="t"><div class="n">${label} <span class="req">*</span></div><div class="s">${esc(f.name)} · ${size(f.size)}</div><div class="s ok">✓ Uploaded successfully</div></div><div class="acts"><button type="button" class="btn" data-a="rep">Replace</button><button type="button" class="btn" data-a="rm">Remove</button></div>`
+     :`<div class="ic">${UP}</div><div class="t"><div class="n">${label} <span class="req">*</span></div><div class="s" style="${state.error?'color:var(--err)':''}">${state.error||hint}</div></div><div class="acts"><button type="button" class="btn dark" data-a="pick">Choose file</button></div>`;
+  }
+  row.addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;
+    if(a==='pick'||a==='rep')input.click();
+    if(a==='rm'){state.file=null;state.error='';input.value='';render();}});
+  input.addEventListener('change',()=>{const f=input.files[0];if(!f)return;
+    if(!types.test(f.type)&&!types.test(f.name)){state.error='Unsupported file type. '+hint;}
+    else if(f.size>MAX){state.error='File is larger than 5 MB.';}
+    else{state.file=f;state.error='';}
+    input.value='';render();});
+  render();
+  return {validate(){if(!state.file){state.error='This document is required.';render();return false}return true},get file(){return state.file}};
+}
+const docsRoot=document.getElementById('docs');
+const mk=()=>{const d=document.createElement('div');docsRoot.appendChild(d);return d};
+const docRe=/pdf|jpe?g|png/i, logoRe=/png|jpe?g|webp/i;
+const ups=[
+ uploader(mk(),{label:'Business Registration Certificate',hint:'Upload PDF, JPG, or PNG',accept:'.pdf,.jpg,.jpeg,.png',types:docRe}),
+ uploader(mk(),{label:'Food Establishment / Operating License',hint:'Upload PDF, JPG, or PNG',accept:'.pdf,.jpg,.jpeg,.png',types:docRe}),
+ uploader(mk(),{label:'Tax Registration Certificate',hint:'Upload PDF, JPG, or PNG',accept:'.pdf,.jpg,.jpeg,.png',types:docRe}),
+ uploader(document.getElementById('logo'),{label:'Business Logo',hint:'Upload your logo (PNG, JPG, or WEBP)',accept:'.png,.jpg,.jpeg,.webp',types:logoRe})
+];
+
+document.querySelectorAll('[data-eye]').forEach(b=>b.addEventListener('click',()=>{
+  const i=b.previousElementSibling;const show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'Hide':'Show';}));
+
+const f=document.getElementById('f');
+function check(el){
+  const fld=el.closest('.field');if(!fld)return true;
+  let ok=el.checkValidity();
+  if(el.id==='pw2')ok=ok&&el.value===document.getElementById('pw').value;
+  if(el.name==='expiry'&&el.value&&f.issue.value)ok=ok&&el.value>f.issue.value;
+  fld.classList.toggle('bad',!ok);return ok;
+}
+f.addEventListener('focusout',e=>{if(e.target.matches('input:not([type=checkbox]),select,textarea')&&e.target.value!=='')check(e.target)});
+let pendingEmail = "";
+const pendingRedirect = new URL('business-pending.html', window.location.href).href;
+
+f.addEventListener('submit', async e=>{
+  e.preventDefault();
+  let ok=true,first=null;
+  f.querySelectorAll('input:not([type=checkbox]):not([type=file]),select,textarea').forEach(el=>{if(!check(el)){ok=false;first=first||el}});
+  ups.forEach((u,i)=>{if(!u.validate()){ok=false}});
+  const t=document.getElementById('terms').checked;
+  document.getElementById('termsField').classList.toggle('bad',!t);ok=ok&&t;
+  if(!ok){(first||document.querySelector('.doc.bad')||document.getElementById('termsField')).scrollIntoView({behavior:'smooth',block:'center'});return}
+
+  const T=document.getElementById('toast');
+  const submitBtn = f.querySelector('.submit');
+
+  if (!window.sb) {
+    T.textContent = 'Database service unavailable. Please refresh.';
+    T.style.display = 'block';
+    setTimeout(()=>T.style.display='none', 4000);
+    return;
+  }
+
+  const owner = f.owner.value.trim();
+  const email = f.email.value.trim();
+  const phone = f.phone.value.trim();
+  const password = document.getElementById('pw').value;
+  const bname = f.bname.value.trim();
+  const btype = f.btype.value || '';
+  const city = f.city.value || '';
+  const fullAddress = [f.bldg.value.trim(), f.street.value.trim(), f.area.value.trim(), city].filter(Boolean).join(', ');
+  const licno = f.licno.value.trim();
+
+  const metadata = {
+    signup_type: 'business',
+    name: owner,
+    phone,
+    owner_position: f.elements.role.value.trim(),
+    business_name: bname,
+    business_type: btype,
+    business_category: f.bcat.value || '',
+    business_phone: f.bphone.value.trim(),
+    business_email: f.bemail.value.trim(),
+    description: f.desc.value.trim(),
+    address: fullAddress,
+    city,
+    website: f.site.value.trim(),
+    social_link: f.social.value.trim(),
+    license_number: licno,
+    license_authority: f.auth.value.trim(),
+    license_issue_date: f.issue.value || null,
+    license_expiry_date: f.expiry.value || null,
+    legal_name: f.legal.value.trim(),
+    registration_number: f.regno.value.trim(),
+    tax_number: f.taxno.value.trim(),
+    registration_date: f.regdate.value || null,
+    legal_structure: f.struct.value || ''
+  };
+
+  const stagedDocs = window.WafraBusiness
+    ? WafraBusiness.DOC_KINDS.map((doc, index) => ({ kind: doc.kind, file: ups[index].file })).filter(item => item.file)
+    : [];
+  const stagedLogo = ups[3].file;
+
+  submitBtn.disabled = true;
+  const origBtnText = submitBtn.textContent;
+  submitBtn.textContent = 'Creating account... ⏳';
+
+  try {
+    if (window.WafraBusiness) {
+      try {
+        await WafraBusiness.saveDraft(email, { docs: stagedDocs, logo: stagedLogo });
+      } catch (stageErr) {
+        console.warn('Could not keep the selected documents on this device:', stageErr);
+      }
+    }
+
+    const { data: authData, error: authErr } = await sb.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: pendingRedirect,
+        data: metadata
+      }
+    });
+
+    if (authErr) throw authErr;
+
+    // If email confirmation is ever disabled, Supabase returns a session
+    // immediately; continue to the pending page so onboarding still runs.
+    if (authData.session && authData.user) {
+      window.location.href = 'business-pending.html';
+      return;
+    }
+
+    pendingEmail = email;
+    document.getElementById('f').hidden = true;
+    document.getElementById('check-inbox').classList.add('show');
+    document.getElementById('inbox-email').textContent = email;
+    document.getElementById('page-title').textContent = 'Check your inbox';
+    document.getElementById('page-sub').textContent = 'One quick step to activate your business account.';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (err) {
+    T.textContent = window.friendlyAuthError(err);
+    T.style.display = 'block';
+    setTimeout(() => { T.style.display = 'none'; }, 6000);
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = origBtnText;
+  }
+});
+
+const resendBtn = document.getElementById('resend-email');
+const inboxStatus = document.getElementById('inbox-status');
+if (resendBtn) {
+  resendBtn.addEventListener('click', async () => {
+    if (!pendingEmail) return;
+    resendBtn.disabled = true;
+    const original = resendBtn.textContent;
+    inboxStatus.textContent = 'Sending a new confirmation email...';
+    inboxStatus.className = 'inbox-status';
+
+    const { error } = await sb.auth.resend({
+      type: 'signup',
+      email: pendingEmail,
+      options: { emailRedirectTo: pendingRedirect }
+    });
+
+    if (error) {
+      inboxStatus.textContent = window.friendlyAuthError(error);
+      inboxStatus.className = 'inbox-status error';
+      resendBtn.disabled = false;
+      return;
+    }
+
+    inboxStatus.textContent = 'A new confirmation email is on its way.';
+    inboxStatus.className = 'inbox-status ok';
+    let left = 60;
+    resendBtn.textContent = 'Resend in ' + left + 's';
+    const timer = setInterval(() => {
+      left -= 1;
+      if (left <= 0) {
+        clearInterval(timer);
+        resendBtn.disabled = false;
+        resendBtn.textContent = original;
+        return;
+      }
+      resendBtn.textContent = 'Resend in ' + left + 's';
+    }, 1000);
+  });
+}
+</script>
+<div id="site-footer"></div>
+</body>
+</html>

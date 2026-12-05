@@ -1,0 +1,10 @@
+# Local runtime database & uploaded files (auto-created fresh on first run)
+data/
+*.log
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

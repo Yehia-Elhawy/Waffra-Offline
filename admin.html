@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wafra | Website Admin</title>
+
+  <link rel="stylesheet" href="assets/css/admin.css">
+  <link rel="stylesheet" href="assets/css/site-chrome.css">
+  <style>
+    .review-dialog { width: min(860px, calc(100vw - 32px)); max-height: min(88vh, 900px); margin: auto; padding: 0; border: 1px solid var(--border); border-radius: 18px; background: var(--white); box-shadow: 0 30px 80px rgba(20,40,28,.3); color: var(--green); }
+    .review-dialog::backdrop { background: rgba(20,35,26,.55); backdrop-filter: blur(4px); }
+    .review-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 26px; background: linear-gradient(180deg, #FCFBF7 0%, #FFFFFF 100%); border-bottom: 1px solid var(--border); }
+    .review-head h2 { margin: 0; font-family: var(--font-display); font-size: 25px; font-weight: 400; }
+    .review-head .eyebrow { margin: 0 0 6px; font-size: 10px; font-weight: 700; letter-spacing: 1.6px; color: var(--green-light); }
+    .review-body { padding: 24px 26px; max-height: 62vh; overflow: auto; }
+    .review-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 26px; margin-bottom: 22px; }
+    .review-item { min-width: 0; }
+    .review-item b { display: block; font-size: 10.5px; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+    .review-item span { display: block; font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; }
+    .review-section-title { margin: 22px 0 10px; font-size: 13px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--green); }
+    .review-docs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .review-docs li a { color: var(--green); font-size: 13.5px; text-decoration: underline; }
+    .review-logo { max-height: 76px; max-width: 160px; object-fit: contain; border: 1px solid var(--border); border-radius: 10px; padding: 6px; background: var(--white); }
+    .review-actions { display: flex; flex-wrap: wrap; gap: 10px; padding: 18px 26px 22px; border-top: 1px solid var(--border); background: var(--cream-dark); }
+    .review-note-field { padding: 0 26px 4px; }
+    @media (max-width: 560px) { .review-grid { grid-template-columns: 1fr; } }
+  </style>
+  <link rel="icon" type="image/png" href="assets/images/Wafra-Favicon.png">
+  <link rel="apple-touch-icon" href="assets/images/Wafra-Favicon.png">
+</head>
+<body>
+
+  <div id="site-header"></div>
+  <script src="assets/js/site-chrome.js"></script>
+
+  <main class="dash-page">
+    <div class="dash-container dash-content">
+
+      <section class="dash-hero">
+        <div class="hero-copy">
+          <p class="eyebrow">WAFRA CONTROL CENTER</p>
+          <h1 class="display-title">Website overview</h1>
+          <p>Verify new partners and charities, watch live order and donation activity, and keep the platform running smoothly.</p>
+        </div>
+        <div class="hero-actions">
+          <button class="btn solid" type="button" id="open-add-charity-btn">+ Add charity</button>
+          <a class="btn" href="business-admin.html" data-role-link="partner">Business desk →</a>
+          <a class="btn" href="charity.html" data-role-link="charity">Charity desk →</a>
+          <button class="btn" type="button" id="refresh-btn">Refresh data</button>
+        </div>
+      </section>
+
+      <nav class="dash-quicknav" aria-label="Jump to dashboard section">
+        <a href="#verification-section">Verification</a>
+        <a href="#orders-section">Orders</a>
+        <a href="#payments-section">Payments</a>
+        <a href="#subscriptions-desk">Subscriptions</a>
+        <a href="#charities-section">Charities</a>
+        <a href="#donations-section">Donations</a>
+        <a href="#inquiries-section">Inquiries</a>
+      </nav>
+
+      <div class="mode-banner" id="mode-banner" hidden></div>
+
+      <section class="kpi-grid" id="kpi-grid" aria-label="Platform key figures"></section>
+
+      <div class="split" id="verification-section">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Verification queue</h2>
+              <p class="panel-sub">Businesses and charities waiting for approval.</p>
+            </div>
+            <span class="tag" id="queue-count">0 pending</span>
+          </div>
+          <div class="toolbar" role="group" aria-label="Filter verification queue">
+            <button class="filter-btn active" type="button" data-filter="all">All</button>
+            <button class="filter-btn" type="button" data-filter="pending">Pending</button>
+            <button class="filter-btn" type="button" data-filter="approved">Approved</button>
+            <button class="filter-btn" type="button" data-filter="rejected">Rejected</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Applicant</th><th>Type</th><th>City</th><th>Registered</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="verification-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <aside class="panel">
+          <div class="panel-head"><div><h2 class="panel-title">Recent activity</h2><p class="panel-sub">Latest records from Supabase.</p></div></div>
+          <div class="panel-body"><div class="activity-list" id="activity-list"></div></div>
+          <div class="panel-head"><div><h2 class="panel-title">System health</h2><p class="panel-sub">Connection and data source at a glance.</p></div></div>
+          <div class="panel-body health-list" id="health-list"></div>
+        </aside>
+      </div>
+
+      <section class="panel" id="orders-section" style="margin-bottom:22px">
+        <div class="panel-head">
+          <div><h2 class="panel-title">Recent orders</h2><p class="panel-sub">Latest customer purchases across partner businesses.</p></div>
+          <a href="business-admin.html" class="btn small" data-role-link="partner">Manage orders</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Payment</th><th>Placed</th></tr></thead>
+            <tbody id="orders-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" id="payments-section" style="margin-bottom:22px">
+        <div class="panel-head">
+          <div><h2 class="panel-title">Payments</h2><p class="panel-sub">Demo payments awaiting admin confirmation. No real money is moved.</p></div>
+          <span class="tag" id="payments-count">0 pending</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Payment</th><th>Order</th><th>Customer</th><th>Amount</th><th>Status</th><th>Paid at</th><th>Action</th></tr></thead>
+            <tbody id="payments-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           SUBSCRIPTIONS DESK (Admin only)
+           =============================================================== -->
+      <div class="sub-desk-bar" id="subscriptions-desk">
+        <div>
+          <p class="eyebrow">SUBSCRIPTIONS DESK</p>
+          <h2>Business subscriptions &amp; Pro review</h2>
+        </div>
+        <div class="actions">
+          <span class="tag" id="sub-desk-summary">0 active · 0 grace · 0 suspended</span>
+          <button class="btn solid" type="button" id="run-sub-jobs-btn">Run checks now</button>
+        </div>
+      </div>
+
+      <section class="panel" style="margin-bottom:22px" id="sub-payments-panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Subscription payments</h2>
+            <p class="panel-sub">Confirm or reject first-time demo card subscription payments, and inspect full billing history &amp; automatic renewals.</p>
+          </div>
+          <span class="tag warn" id="sub-pending-count">0 pending</span>
+        </div>
+        <div class="sub-subhead">
+          <h3>Pending payments queue</h3>
+          <span class="muted" style="font-size:12px">Admin confirms initial demo card payments</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Payment</th><th>Business</th><th>Plan</th><th>Amount &amp; discount</th><th>Card</th><th>Submitted</th><th>Action</th></tr></thead>
+            <tbody id="sub-pending-body"></tbody>
+          </table>
+        </div>
+        <div class="sub-subhead">
+          <h3>History &amp; renewal log</h3>
+          <div class="actions" role="group" aria-label="Filter subscription payment history">
+            <button class="filter-btn active" type="button" data-sub-pay-filter="all">All history</button>
+            <button class="filter-btn" type="button" data-sub-pay-filter="renewal">Renewal log</button>
+            <button class="filter-btn" type="button" data-sub-pay-filter="initial">Initial payments</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Payment</th><th>Business</th><th>Plan</th><th>Kind</th><th>Amount</th><th>Card</th><th>Status</th><th>Date / Period</th></tr></thead>
+            <tbody id="sub-history-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" style="margin-bottom:22px" id="sub-pro-apps-panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Pro applications</h2>
+            <p class="panel-sub">Review business requests for Plus / Pro access and track social media campaigns for approved partners.</p>
+          </div>
+          <span class="tag" id="pro-apps-count">0 pending</span>
+        </div>
+        <div class="toolbar" role="group" aria-label="Filter Pro applications">
+          <button class="filter-btn active" type="button" data-pro-filter="all">All</button>
+          <button class="filter-btn" type="button" data-pro-filter="pending">Pending</button>
+          <button class="filter-btn" type="button" data-pro-filter="approved">Approved</button>
+          <button class="filter-btn" type="button" data-pro-filter="rejected">Rejected</button>
+          <button class="filter-btn" type="button" data-pro-filter="withdrawn">Withdrawn</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Business</th><th>Message</th><th>Surplus (3 mo)</th><th>Delivered meals</th><th>Completed orders</th><th>Status</th><th>Action / Campaign</th></tr></thead>
+            <tbody id="pro-apps-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" style="margin-bottom:22px" id="sub-businesses-panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Businesses subscriptions</h2>
+            <p class="panel-sub">Monitor trial usage, active periods, grace windows, and extend grace for any business.</p>
+          </div>
+          <span class="tag" id="sub-biz-count">0 businesses</span>
+        </div>
+        <div class="toolbar" role="group" aria-label="Filter businesses by subscription status">
+          <button class="filter-btn active" type="button" data-sub-biz-filter="all">All</button>
+          <button class="filter-btn" type="button" data-sub-biz-filter="trial">Trial</button>
+          <button class="filter-btn" type="button" data-sub-biz-filter="grace">Grace</button>
+          <button class="filter-btn" type="button" data-sub-biz-filter="suspended">Suspended</button>
+          <button class="filter-btn" type="button" data-sub-biz-filter="active">Active</button>
+          <button class="filter-btn" type="button" data-sub-biz-filter="pro">Pro</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Business</th><th>Status</th><th>Plan</th><th>Usage</th><th>Period end</th><th>Grace end</th><th>Pro</th><th>Action</th></tr></thead>
+            <tbody id="sub-biz-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" id="charities-section" style="margin-bottom:22px">
+        <div class="panel-head">
+          <div><h2 class="panel-title">Charities &amp; recommended area mapping</h2><p class="panel-sub">Add new charities to Wafra and assign one verified recommended charity per location.</p></div>
+          <div class="actions">
+            <span class="tag" id="rec-count">0 areas</span>
+            <button class="btn solid small" type="button" data-open-add-charity>+ Add charity</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <form class="recommend-form" id="rec-form">
+            <div class="field">
+              <label for="rec-location">Location</label>
+              <select id="rec-location" required></select>
+            </div>
+            <div class="field">
+              <label for="rec-charity">Charity name</label>
+              <select id="rec-charity" required></select>
+            </div>
+            <button class="btn solid" type="submit" id="rec-save-btn">Save recommendation</button>
+          </form>
+          <p class="recommend-hint" id="rec-hint"></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Location</th><th>Recommended charity</th><th>Charity city</th><th>Updated</th><th>Action</th></tr></thead>
+              <tbody id="rec-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="donations-section" style="margin-bottom:22px">
+        <div class="panel-head">
+          <div><h2 class="panel-title">Donation pipeline</h2><p class="panel-sub">Meals moving from donors to charities.</p></div>
+          <a href="charity.html" class="btn small" data-role-link="charity">Open charity desk</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Donation</th><th>Donor</th><th>Charity</th><th>Items</th><th>Status</th><th>Created</th><th>Action</th></tr></thead>
+            <tbody id="donations-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" id="inquiries-section">
+        <div class="panel-head">
+          <div><h2 class="panel-title">Contact inquiries</h2><p class="panel-sub">Messages sent from the Contact page, including Charity, Business, Corporate, and Individual inquiries.</p></div>
+          <span class="tag" id="inquiries-count">0 new</span>
+        </div>
+        <div class="toolbar" role="group" aria-label="Filter contact inquiries">
+          <button class="filter-btn active" type="button" data-inquiry-filter="all">All</button>
+          <button class="filter-btn" type="button" data-inquiry-filter="new">New</button>
+          <button class="filter-btn" type="button" data-inquiry-filter="in_progress">In progress</button>
+          <button class="filter-btn" type="button" data-inquiry-filter="resolved">Resolved</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Inquiry</th><th>From</th><th>Role</th><th>Subject &amp; Message</th><th>Status</th><th>Received</th><th>Action</th></tr></thead>
+            <tbody id="inquiries-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <dialog class="review-dialog" id="review-dialog" aria-labelledby="review-title">
+    <div class="review-head">
+      <div><p class="eyebrow">PARTNER APPLICATION</p><h2 id="review-title">Business application</h2></div>
+      <button class="btn" type="button" id="review-close">Close</button>
+    </div>
+    <div class="review-body" id="review-body"></div>
+    <div class="review-note-field">
+      <div class="field"><label for="review-note">Review note</label><textarea id="review-note" rows="3" placeholder="Shown to the business when an application is rejected."></textarea></div>
+    </div>
+    <div class="review-actions">
+      <button class="btn solid" type="button" id="review-approve">Approve business</button>
+      <button class="btn danger" type="button" id="review-reject">Reject application</button>
+    </div>
+  </dialog>
+
+  <dialog class="dialog-box" id="extend-grace-dialog" aria-labelledby="extend-grace-title">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow">ADMIN OVERRIDE</p>
+        <h2 id="extend-grace-title">Extend grace period</h2>
+      </div>
+      <button class="btn" type="button" id="extend-grace-close">Close</button>
+    </div>
+    <form id="extend-grace-form">
+      <div class="dialog-body">
+        <p class="panel-sub" id="extend-grace-sub" style="margin-bottom:16px">Move a grace or suspended business to grace with additional days.</p>
+        <div class="field">
+          <label for="extend-grace-days">Days to add (1–365) *</label>
+          <input id="extend-grace-days" type="number" min="1" max="365" step="1" value="7" required>
+        </div>
+        <div class="field">
+          <label for="extend-grace-note">Admin note (optional)</label>
+          <textarea id="extend-grace-note" rows="3" maxlength="300" placeholder="Reason for grace extension…"></textarea>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button class="btn" type="button" id="extend-grace-cancel">Cancel</button>
+        <button class="btn solid" type="submit" id="extend-grace-submit">Extend grace</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog-box" id="add-charity-dialog" aria-labelledby="add-charity-title">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow">CHARITY DIRECTORY</p>
+        <h2 id="add-charity-title">Add new charity</h2>
+      </div>
+      <button class="btn" type="button" id="add-charity-close">Close</button>
+    </div>
+    <form id="add-charity-form">
+      <div class="dialog-body">
+        <p class="panel-sub" style="margin-bottom:16px">Register a charity organization in Supabase. Verified charities become immediately available for donations and area recommendations.</p>
+        <div class="charity-form-grid">
+          <div class="field">
+            <label for="charity-name">Charity name *</label>
+            <input id="charity-name" type="text" required minlength="2" maxlength="120" placeholder="e.g. Egyptian Food Bank — Ismailia">
+          </div>
+          <div class="field">
+            <label for="charity-city">City / Area *</label>
+            <input id="charity-city" type="text" list="charity-city-list" required minlength="2" maxlength="80" placeholder="e.g. Cairo, Giza, Alexandria, Ismailia">
+            <datalist id="charity-city-list"></datalist>
+          </div>
+          <div class="field">
+            <label for="charity-reg">Registration number (optional)</label>
+            <input id="charity-reg" type="text" maxlength="80" placeholder="e.g. NGO-2026-104">
+          </div>
+          <div class="field">
+            <label for="charity-owner-email">Owner account email (optional)</label>
+            <input id="charity-owner-email" type="email" maxlength="120" placeholder="charity@example.org">
+            <span class="field-hint">Links an existing Wafra user to this charity and grants Charity Desk access.</span>
+          </div>
+          <div class="field full">
+            <label for="charity-address">Street address (optional)</label>
+            <input id="charity-address" type="text" maxlength="200" placeholder="e.g. 15 El-Thawra St, Ismailia">
+          </div>
+          <div class="field full">
+            <label for="charity-desc">Mission / description (optional)</label>
+            <textarea id="charity-desc" rows="3" maxlength="500" placeholder="Brief overview of beneficiaries served and coverage area…"></textarea>
+          </div>
+          <div class="field full" style="margin-bottom:0">
+            <label class="stock-toggle">
+              <input id="charity-verified" type="checkbox" checked>
+              Approve &amp; verify charity immediately
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button class="btn" type="button" id="add-charity-cancel">Cancel</button>
+        <button class="btn solid" type="submit" id="add-charity-submit">Create charity</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/js/supabase-client.js"></script>
+  <script src="assets/js/admin-common.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var A = window.WafraAdmin;
+      var partners = [];
+      var partnerDocuments = [];
+      var currentReviewId = null;
+      var charities = [];
+      var users = [];
+      var menu = [];
+      var orders = [];
+      var donations = [];
+      var deliveries = [];
+      var payments = [];
+      var inquiries = [];
+      var recommendedCharities = [];
+      var subPlans = [];
+      var businessSubs = [];
+      var subPayments = [];
+      var proApps = [];
+      var directory = {};
+      var filter = "all";
+      var inquiryFilter = "all";
+      var subPayFilter = "all";
+      var proFilter = "all";
+      var subBizFilter = "all";
+      var extendGracePartnerId = null;
+      var lastSync = null;
+
+      function byId(rows, id) {
+        return rows.find(function (row) { return String(row.id) === String(id); }) || null;
+      }
+
+      function labelForUser(id, fallback) {
+        var entry = directory[String(id)];
+        if (entry && (entry.name || entry.email)) return entry.name || entry.email;
+        return fallback || "—";
+      }
+
+      function itemList(items, source) {
+        if (!items || !items.length) return "—";
+        return items.map(function (item) {
+          var name = byId(source, item.menu_item_id);
+          var label = name ? name.name : "Menu item #" + item.menu_item_id;
+          return (item.quantity || 1) + " × " + label;
+        }).join(", ");
+      }
+
+      function withPayment(order) {
+        var payments = A.asList(order.payments);
+        var paid = payments.find(function (p) { return p.status === "paid"; });
+        return paid ? "paid" : (payments[0] && payments[0].status) || "unpaid";
+      }
+
+      async function load() {
+        var results = await Promise.all([
+          A.fetchRows("partners", "id,user_id,business_name,business_type,business_category,business_phone,business_email,address,city,description,license_number,license_authority,license_issue_date,license_expiry_date,legal_name,registration_number,tax_number,registration_date,legal_structure,owner_position,logo_url,is_verified,reviewed_at,review_note"),
+          A.fetchRows("partner_documents", "id,partner_id,kind,file_name,storage_path,mime_type,size_bytes,created_at"),
+          A.fetchRows("charities", "id,user_id,name,registration_number,address,city,description,is_verified"),
+          A.fetchRows("users", "id,name,email,role,phone,created_at,is_active"),
+          A.fetchRows("menu_items", "id,partner_id,name,price,stock_quantity,is_available"),
+          A.fetchRows("orders", "id,customer_id,partner_id,order_type,status,total_amount,created_at,payments(status,amount),order_items(quantity,unit_price,menu_item_id)"),
+          A.fetchRows("donations", "id,donor_user_id,donor_type,partner_id,charity_id,order_id,forwarded_from_id,status,created_at,donation_items(quantity,menu_item_id)"),
+          A.fetchRows("deliveries", "id,donation_id,charity_id,beneficiaries_count,proof_image_url,delivered_at"),
+          A.fetchRows("payments", "id,order_id,method,amount,status,paid_at,transaction_ref,idempotency_key"),
+          A.fetchRows("contact_inquiries", "id,inquiry_type,full_name,email,phone,subject,message,status,created_at"),
+          A.callRpc("wafra_get_recommended_charities"),
+          A.fetchRows("subscription_plans", "code,tier,period,price_egp,is_active"),
+          A.fetchRows("business_subscriptions", "partner_id,status,plan_code,counting_from,ceiling_reached_at,grace_ends_at,current_period_start,current_period_end,auto_renew,card_brand,card_last4,card_exp_month,card_exp_year,pro_discount_percent,created_at,updated_at"),
+          A.fetchRows("subscription_payments", "id,partner_id,plan_code,kind,base_price_egp,discount_percent,amount_egp,status,method,card_brand,card_last4,card_exp_month,card_exp_year,period_start,period_end,confirmed_by,confirmed_at,note,requested_auto_renew,created_at"),
+          A.fetchRows("pro_applications", "id,partner_id,status,message,surplus_meals_3m,reviewed_by,reviewed_at,review_note,campaign_status,created_at")
+        ]);
+
+        results.forEach(function (result, index) {
+          if (result.error) A.reportError(result.error, "Loading table " + (index + 1));
+        });
+
+        partners = results[0].rows;
+        partnerDocuments = results[1].rows;
+        charities = results[2].rows;
+        users = results[3].rows;
+        menu = results[4].rows;
+        orders = results[5].rows;
+        donations = results[6].rows;
+        deliveries = results[7].rows;
+        payments = results[8].rows;
+        inquiries = results[9].rows;
+        recommendedCharities = (results[10] && results[10].ok && Array.isArray(results[10].data)) ? results[10].data : [];
+        subPlans = (results[11] && results[11].rows) || [];
+        businessSubs = (results[12] && results[12].rows) || [];
+        subPayments = (results[13] && results[13].rows) || [];
+        proApps = (results[14] && results[14].rows) || [];
+
+        var ids = [];
+        orders.forEach(function (row) { ids.push(row.customer_id); });
+        donations.forEach(function (row) { ids.push(row.donor_user_id); });
+        partners.concat(charities).forEach(function (row) { ids.push(row.user_id); });
+        directory = await A.directory(ids.filter(Boolean));
+        lastSync = new Date().toISOString();
+      }
+
+      function verificationRows() {
+        return partners.map(function (row) {
+          var owner = directory[String(row.user_id)] || byId(users, row.user_id);
+          return {
+            id: row.id, type: "partner", name: row.business_name || "Unnamed partner",
+            owner: owner ? (owner.name || owner.email) : "—", city: row.city || "—",
+            submitted: owner ? (owner.created_at || (byId(users, row.user_id) || {}).created_at) : null,
+            license: row.license_number || "—",
+            status: row.is_verified ? "approved" : (row.reviewed_at ? "rejected" : "pending"),
+            table: "partners", raw: row
+          };
+        }).concat(charities.map(function (row) {
+          var owner = directory[String(row.user_id)] || byId(users, row.user_id);
+          return {
+            id: row.id, type: "charity", name: row.name || "Unnamed charity",
+            owner: owner ? (owner.name || owner.email) : "—", city: row.city || "—",
+            submitted: owner ? (owner.created_at || (byId(users, row.user_id) || {}).created_at) : null,
+            license: row.registration_number || "—", status: row.is_verified ? "approved" : "pending",
+            table: "charities"
+          };
+        }));
+      }
+
+      function renderKpis() {
+        var queue = verificationRows();
+        var pending = queue.filter(function (row) { return row.status === "pending"; }).length;
+        var activeOrders = orders.filter(function (row) { return ["completed", "cancelled"].indexOf(row.status) === -1; }).length;
+        var pipeline = donations.filter(function (row) { return ["delivered", "rejected"].indexOf(row.status) === -1; }).length;
+        var paidValue = 0;
+        orders.forEach(function (order) {
+          A.asList(order.payments).forEach(function (payment) {
+            if (payment.status === "paid") paidValue += Number(payment.amount || order.total_amount || 0);
+          });
+        });
+        var delivered = donations.filter(function (row) { return row.status === "delivered"; }).length;
+
+        A.setKpis([
+          { label: "Registered users", value: users.length, note: "Visible to admin", accent: true },
+          { label: "Pending verification", value: pending, note: "Partners + charities" },
+          { label: "Active orders", value: activeOrders, note: "Not completed or cancelled" },
+          { label: "Donations in flight", value: pipeline, note: "Awaiting delivery" },
+          { label: "Paid order value", value: A.money(paidValue), note: "From payment records" },
+          { label: "Delivered donations", value: delivered, note: "Confirmed by charities" }
+        ]);
+      }
+
+      function renderVerifications() {
+        var body = document.getElementById("verification-body");
+        var rows = verificationRows().filter(function (row) { return filter === "all" || row.status === filter; });
+        var pending = verificationRows().filter(function (row) { return row.status === "pending"; }).length;
+        document.getElementById("queue-count").textContent = pending + " pending";
+
+        if (!rows.length) { body.innerHTML = A.emptyRow(6, "No applications in this view."); return; }
+
+        body.innerHTML = rows.map(function (row) {
+          var review = row.type === "partner"
+            ? '<button class="btn small" type="button" data-review="' + row.id + '">Review</button>'
+            : "";
+          var actions = row.status === "pending"
+            ? '<div class="actions">' + review +
+              '<button class="btn small solid" type="button" data-decision="approve" data-table="' + row.table + '" data-id="' + row.id + '">Approve</button>' +
+              '<button class="btn small danger" type="button" data-decision="reject" data-table="' + row.table + '" data-id="' + row.id + '">Reject</button></div>'
+            : '<div class="actions">' + review + '<span class="muted">' + A.esc(row.status) + "</span></div>";
+          return `<tr>
+            <td><span class="cell-title">${A.esc(row.name)}</span><span class="cell-sub">${A.esc(row.owner)} · ${A.esc(row.license)}</span></td>
+            <td>${A.badge(row.type)}</td>
+            <td>${A.esc(row.city)}</td>
+            <td>${A.esc(A.dateLabel(row.submitted))}</td>
+            <td>${A.badge(row.status)}</td>
+            <td>${actions}</td>
+          </tr>`;
+        }).join("");
+      }
+
+      function renderOrders() {
+        var body = document.getElementById("orders-body");
+        if (!orders.length) { body.innerHTML = A.emptyRow(7, "No orders in Supabase yet."); return; }
+        body.innerHTML = orders.slice().sort(function (a, b) {
+          return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+        }).slice(0, 8).map(function (row) {
+          var business = byId(partners, row.partner_id);
+          return `<tr>
+            <td class="cell-title">WF-${String(row.id).padStart(4, "0")}</td>
+            <td>${A.esc(labelForUser(row.customer_id, "Customer"))}<span class="cell-sub">${A.esc(row.customer_id ? String(row.customer_id).slice(0, 8) : "—")}</span></td>
+            <td>${A.esc(itemList(row.order_items, menu))}</td>
+            <td><strong>${A.money(row.total_amount)}</strong></td>
+            <td>${A.badge(row.status)}</td>
+            <td>${A.badge(withPayment(row))}</td>
+            <td>${A.esc(A.timeAgo(row.created_at))}</td>
+          </tr>`;
+        }).join("");
+      }
+
+      function renderPayments() {
+        var body = document.getElementById("payments-body");
+        var pending = payments.filter(function (row) { return row.status === "pending"; }).length;
+        document.getElementById("payments-count").textContent = pending + " pending";
+        if (!payments.length) { body.innerHTML = A.emptyRow(7, "No payments in Supabase yet."); return; }
+        body.innerHTML = payments.slice().sort(function (a, b) {
+          return Number(b.id) - Number(a.id);
+        }).map(function (row) {
+          var order = byId(orders, row.order_id);
+          var actions = row.status === "pending"
+            ? '<div class="actions"><button class="btn small solid" type="button" data-payment-decision="approve" data-id="' + row.id + '">Confirm</button>' +
+              '<button class="btn small danger" type="button" data-payment-decision="reject" data-id="' + row.id + '">Reject</button></div>'
+            : '<span class="muted">—</span>';
+          return `<tr>
+            <td class="cell-title">PM-${String(row.id).padStart(4, "0")}</td>
+            <td>${order ? "WF-" + String(order.id).padStart(4, "0") : "Order #" + A.esc(row.order_id)}</td>
+            <td>${A.esc(labelForUser(order && order.customer_id, "Customer"))}</td>
+            <td><strong>${A.money(row.amount)}</strong></td>
+            <td>${A.badge(row.status)}</td>
+            <td>${row.paid_at ? A.esc(A.dateLabel(row.paid_at)) : "—"}</td>
+            <td>${actions}</td>
+          </tr>`;
+        }).join("");
+      }
+
+      function availableLocations() {
+        var map = {};
+        A.STANDARD_LOCATIONS.forEach(function (loc) {
+          map[A.normalizeLocation(loc)] = loc;
+        });
+        partners.concat(charities).forEach(function (row) {
+          var raw = row && row.city ? String(row.city).trim() : "";
+          var key = A.normalizeLocation(raw);
+          if (key && !map[key]) map[key] = raw;
+        });
+        return Object.keys(map).map(function (key) { return map[key]; });
+      }
+
+      function syncRecCharityOptions() {
+        var locSelect = document.getElementById("rec-location");
+        var charitySelect = document.getElementById("rec-charity");
+        var saveBtn = document.getElementById("rec-save-btn");
+        var hint = document.getElementById("rec-hint");
+        if (!locSelect || !charitySelect) return;
+
+        var selectedLoc = locSelect.value || "";
+        var normLoc = A.normalizeLocation(selectedLoc);
+        var matching = charities.filter(function (c) {
+          return !!c.is_verified && A.normalizeLocation(c.city) === normLoc;
+        });
+        var existing = recommendedCharities.find(function (rc) {
+          return A.normalizeLocation(rc.location) === normLoc;
+        });
+
+        if (!matching.length) {
+          charitySelect.innerHTML = '<option value="">No verified charity in this location</option>';
+          charitySelect.disabled = true;
+          if (saveBtn) saveBtn.disabled = true;
+          if (hint) hint.textContent = "No verified charities registered in " + (selectedLoc || "this location") + " yet. Approve a charity in this city first.";
+          return;
+        }
+
+        charitySelect.disabled = false;
+        if (saveBtn) saveBtn.disabled = false;
+        charitySelect.innerHTML = '<option value="">Choose a verified charity…</option>' + matching.map(function (c) {
+          var isSelected = existing && String(existing.charity_id) === String(c.id);
+          return '<option value="' + c.id + '"' + (isSelected ? " selected" : "") + ">" + A.esc(c.name) + (c.city ? " · " + A.esc(c.city) : "") + "</option>";
+        }).join("");
+
+        if (hint) {
+          hint.textContent = existing
+            ? "Currently recommended for " + selectedLoc + ": " + existing.charity_name + ". Saving another replaces it."
+            : "Showing " + matching.length + " verified charit" + (matching.length === 1 ? "y" : "ies") + " in " + selectedLoc + ".";
+        }
+      }
+
+      function renderRecommendations() {
+        var locSelect = document.getElementById("rec-location");
+        var countEl = document.getElementById("rec-count");
+        var body = document.getElementById("rec-body");
+        var locations = availableLocations();
+        var prevLoc = locSelect ? locSelect.value : "";
+
+        if (locSelect) {
+          locSelect.innerHTML = locations.map(function (loc) {
+            return '<option value="' + A.esc(loc) + '">' + A.esc(loc) + "</option>";
+          }).join("");
+          if (prevLoc && locations.indexOf(prevLoc) !== -1) locSelect.value = prevLoc;
+        }
+        syncRecCharityOptions();
+
+        if (countEl) countEl.textContent = recommendedCharities.length + " area" + (recommendedCharities.length === 1 ? "" : "s");
+        if (!body) return;
+        if (!recommendedCharities.length) {
+          body.innerHTML = A.emptyRow(5, "No area recommendations configured yet. Choose a location and charity above.");
+          return;
+        }
+
+        body.innerHTML = recommendedCharities.map(function (row) {
+          return `<tr>
+            <td class="cell-title">${A.esc(row.location)}</td>
+            <td><strong>${A.esc(row.charity_name)}</strong></td>
+            <td>${A.esc(row.charity_city || "—")}</td>
+            <td>${A.esc(A.timeAgo(row.updated_at))}</td>
+            <td><button class="btn small danger" type="button" data-remove-rec="${A.esc(row.location)}">Remove</button></td>
+          </tr>`;
+        }).join("");
+      }
+
+      function renderDonations() {
+        var body = document.getElementById("donations-body");
+        if (!donations.length) { body.innerHTML = A.emptyRow(7, "No donations in Supabase yet."); return; }
+        var verifiedCharities = charities.filter(function (c) { return !!c.is_verified; });
+        var sorted = donations.slice().sort(function (a, b) {
+          var aOpen = !a.charity_id && a.status === "pending" ? 1 : 0;
+          var bOpen = !b.charity_id && b.status === "pending" ? 1 : 0;
+          if (aOpen !== bOpen) return bOpen - aOpen;
+          return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+        });
+        body.innerHTML = sorted.slice(0, 12).map(function (row) {
+          var charityRow = byId(charities, row.charity_id);
+          var partnerRow = row.partner_id ? byId(partners, row.partner_id) : null;
+          var donorLabel = partnerRow
+            ? partnerRow.business_name
+            : labelForUser(row.donor_user_id, row.donor_type ? String(row.donor_type).replace(/_/g, " ") : "Donor");
+          var charityCell = row.charity_id
+            ? A.esc(charityRow ? (charityRow.name || "Charity") : ("Charity #" + row.charity_id))
+            : '<span class="badge open">Open to all</span>';
+          var actionCell = !row.charity_id && row.status === "pending"
+            ? (verifiedCharities.length
+                ? '<div class="assign-control">' +
+                    '<select data-assign-select="' + row.id + '" aria-label="Choose charity for DN-' + String(row.id).padStart(4, "0") + '">' +
+                      '<option value="">Pick charity…</option>' +
+                      verifiedCharities.map(function (c) {
+                        return '<option value="' + c.id + '">' + A.esc(c.name) + (c.city ? " · " + A.esc(c.city) : "") + "</option>";
+                      }).join("") +
+                    "</select>" +
+                    '<button class="btn small solid" type="button" data-assign-donation="' + row.id + '">Assign</button>' +
+                  "</div>"
+                : '<span class="muted">No verified charities</span>')
+            : '<span class="muted">—</span>';
+          return `<tr>
+            <td class="cell-title">DN-${String(row.id).padStart(4, "0")}</td>
+            <td>${A.esc(donorLabel)}</td>
+            <td>${charityCell}</td>
+            <td>${A.esc(itemList(row.donation_items, menu))}</td>
+            <td>${A.badge(row.status)}</td>
+            <td>${A.esc(A.timeAgo(row.created_at))}</td>
+            <td>${actionCell}</td>
+          </tr>`;
+        }).join("");
+      }
+
+      function renderInquiries() {
+        var body = document.getElementById("inquiries-body");
+        var newCount = inquiries.filter(function (row) { return row.status === "new"; }).length;
+        var countEl = document.getElementById("inquiries-count");
+        if (countEl) countEl.textContent = newCount + " new";
+        if (!body) return;
+
+        var rows = inquiries.filter(function (row) { return inquiryFilter === "all" || row.status === inquiryFilter; })
+          .slice()
+          .sort(function (a, b) {
+            return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+          });
+
+        if (!rows.length) { body.innerHTML = A.emptyRow(7, "No contact inquiries in this view."); return; }
+
+        body.innerHTML = rows.map(function (row) {
+          var actions = row.status === "resolved"
+            ? '<span class="muted">Resolved</span>'
+            : '<div class="actions">' +
+                (row.status === "new"
+                  ? '<button class="btn small" type="button" data-inquiry-status="in_progress" data-id="' + row.id + '">In progress</button>'
+                  : "") +
+                '<button class="btn small solid" type="button" data-inquiry-status="resolved" data-id="' + row.id + '">Resolve</button>' +
+              "</div>";
+          var contactSub = [row.email, row.phone].filter(Boolean).join(" · ");
+          return `<tr>
+            <td class="cell-title">INQ-${String(row.id).padStart(4, "0")}</td>
+            <td><span class="cell-title">${A.esc(row.full_name)}</span><span class="cell-sub">${A.esc(contactSub || "—")}</span></td>
+            <td>${A.badge(row.inquiry_type)}</td>
+            <td><span class="cell-title">${A.esc(row.subject)}</span><span class="cell-sub">${A.esc(row.message)}</span></td>
+            <td>${A.badge(row.status)}</td>
+            <td>${A.esc(A.timeAgo(row.created_at))}</td>
+            <td>${actions}</td>
+          </tr>`;
+        }).join("");
+      }
+
+      function renderHealth() {
+        var box = document.getElementById("health-list");
+        box.innerHTML = `
+          <div class="health-row"><span>Supabase client</span><span class="health-ok">${window.sb ? "Loaded" : "Offline"}</span></div>
+          <div class="health-row"><span>Active role</span><span>${A.esc(A.roleLabel(A.state.role || "admin"))}</span></div>
+          <div class="health-row"><span>Data source</span><span>Supabase (live)</span></div>
+          <div class="health-row"><span>Records visible</span><span>${users.length + partners.length + charities.length + orders.length + donations.length}</span></div>
+          <div class="health-row"><span>Last sync</span><span>${A.esc(A.timeAgo(lastSync))}</span></div>`;
+      }
+
+      function renderActivity() {
+        var items = [];
+        partners.concat(charities).forEach(function (row) {
+          var owner = directory[String(row.user_id)] || byId(users, row.user_id);
+          items.push({ text: (row.business_name || row.name || "Applicant") + " verification is " + (row.is_verified ? "approved" : (row.reviewed_at ? "rejected" : "pending")) + ".", at: owner && owner.created_at });
+        });
+        orders.forEach(function (row) { items.push({ text: "Order WF-" + String(row.id).padStart(4, "0") + " placed.", at: row.created_at }); });
+        donations.forEach(function (row) { items.push({ text: "Donation DN-" + String(row.id).padStart(4, "0") + " created.", at: row.created_at }); });
+        deliveries.forEach(function (row) {
+          items.push({ text: "Delivery confirmed for donation #" + row.donation_id + " (" + (row.beneficiaries_count || 0) + " beneficiaries).", at: row.delivered_at });
+        });
+        A.renderActivity(items);
+      }
+
+      function reviewField(label, value) {
+        return '<div class="review-item"><b>' + A.esc(label) + '</b><span>' +
+          A.esc(value == null || value === "" ? "—" : value) + "</span></div>";
+      }
+
+      async function openReview(id) {
+        var row = partners.find(function (item) { return String(item.id) === String(id); });
+        if (!row) return;
+        currentReviewId = row.id;
+        document.getElementById("review-title").textContent = row.business_name || "Business application";
+        document.getElementById("review-note").value = row.review_note || "";
+
+        var owner = directory[String(row.user_id)] || byId(users, row.user_id) || {};
+        var userRow = byId(users, row.user_id) || {};
+        var docs = partnerDocuments.filter(function (doc) { return String(doc.partner_id) === String(row.id); });
+        var docItems = await Promise.all(docs.map(async function (doc) {
+          var signed = await window.sb.storage.from("partner-documents").createSignedUrl(doc.storage_path, 600);
+          var url = signed.data && signed.data.signedUrl;
+          var label = A.esc(doc.file_name || String(doc.kind).replace(/_/g, " "));
+          return "<li>" + (url
+            ? '<a href="' + A.esc(url) + '" target="_blank" rel="noopener">' + label + "</a>"
+            : label) + "</li>";
+        }));
+
+        var status = row.is_verified ? "approved" : (row.reviewed_at ? "rejected" : "pending");
+        var html = '<div class="review-grid">' +
+          reviewField("Status", status) +
+          reviewField("Submitted", A.dateLabel(userRow.created_at)) +
+          reviewField("Business name", row.business_name) +
+          reviewField("Legal name", row.legal_name) +
+          reviewField("Business type", row.business_type) +
+          reviewField("Category", row.business_category) +
+          reviewField("Business phone", row.business_phone) +
+          reviewField("Business email", row.business_email) +
+          reviewField("City", row.city) +
+          reviewField("Address", row.address) +
+          reviewField("Owner", owner.name || owner.email) +
+          reviewField("Owner email", owner.email) +
+          reviewField("Owner phone", userRow.phone) +
+          reviewField("Owner position", row.owner_position) +
+          reviewField("Registration no.", row.registration_number) +
+          reviewField("Tax no.", row.tax_number) +
+          reviewField("Registration date", row.registration_date) +
+          reviewField("Legal structure", row.legal_structure) +
+          reviewField("License no.", row.license_number) +
+          reviewField("License authority", row.license_authority) +
+          reviewField("License issued", row.license_issue_date) +
+          reviewField("License expires", row.license_expiry_date) +
+          reviewField("Website", row.website) +
+          reviewField("Social link", row.social_link) +
+          "</div>";
+        html += '<p class="review-section-title">Description</p><p>' + A.esc(row.description || "No description provided.") + "</p>";
+        html += '<p class="review-section-title">Logo</p>' +
+          (row.logo_url ? '<img class="review-logo" src="' + A.esc(row.logo_url) + '" alt="Business logo">' : "<p>No logo uploaded.</p>");
+        html += '<p class="review-section-title">Verification documents</p>';
+        html += docItems.length ? '<ul class="review-docs">' + docItems.join("") + "</ul>" : "<p>No documents uploaded yet.</p>";
+        if (row.review_note) html += '<p class="review-section-title">Previous review note</p><p>' + A.esc(row.review_note) + "</p>";
+
+        document.getElementById("review-body").innerHTML = html;
+        var dialog = document.getElementById("review-dialog");
+        if (typeof dialog.showModal === "function") dialog.showModal();
+        else dialog.setAttribute("open", "");
+      }
+
+      async function reviewDecision(approve) {
+        if (!currentReviewId) return;
+        var row = partners.find(function (item) { return String(item.id) === String(currentReviewId); });
+        if (!row) return;
+        var note = document.getElementById("review-note").value.trim();
+        if (!approve && !note) { A.toast("Add a review note before rejecting an application.", true); return; }
+
+        var patch = approve
+          ? { is_verified: true, reviewed_at: new Date().toISOString(), review_note: null }
+          : { is_verified: false, reviewed_at: new Date().toISOString(), review_note: note };
+        var button = document.getElementById(approve ? "review-approve" : "review-reject");
+        button.disabled = true;
+        var result = await A.updateRow("partners", patch, { id: row.id });
+        button.disabled = false;
+        if (!result.ok) { A.reportError(result.error, "Verification update"); return; }
+
+        row.is_verified = patch.is_verified;
+        row.reviewed_at = patch.reviewed_at;
+        row.review_note = patch.review_note;
+        document.getElementById("review-dialog").close();
+        A.toast((row.business_name || row.name) + (approve ? " approved." : " rejected."));
+        await load();
+        renderAll();
+      }
+
+      /* ===============================================================
+         SUBSCRIPTIONS DESK (Batch D)
+         =============================================================== */
+
+      function subPlanByCode(code) {
+        return subPlans.find(function (p) { return p.code === code; }) || null;
+      }
+
+      function subPlanLabel(code) {
+        var map = {
+          normal_monthly: "Normal · Monthly",
+          normal_yearly: "Normal · Yearly",
+          pro_monthly: "Plus / Pro · Monthly",
+          pro_yearly: "Plus / Pro · Yearly"
+        };
+        if (!code) return "Free Trial";
+        return map[code] || code;
+      }
+
+      function partnerName(pid) {
+        var p = byId(partners, pid);
+        return (p && p.business_name) || ("Partner #" + pid);
+      }
+
+      function latestDeliveredAtByDonation() {
+        var map = {};
+        deliveries.forEach(function (del) {
+          var key = String(del.donation_id);
+          var ts = del.delivered_at ? new Date(del.delivered_at).getTime() : 0;
+          if (!map[key] || ts > map[key]) map[key] = ts;
+        });
+        return map;
+      }
+
+      function partnerMetrics(partnerId, sub) {
+        var countingFromMs = (sub && sub.counting_from) ? new Date(sub.counting_from).getTime() : 0;
+        var paidStatuses = ["confirmed", "preparing", "ready", "completed"];
+        var paidOrders = 0;
+        var paidSales = 0;
+        var completedOrders = 0;
+
+        orders.forEach(function (o) {
+          if (String(o.partner_id) !== String(partnerId)) return;
+          if (o.status === "completed") completedOrders += 1;
+          if (paidStatuses.indexOf(o.status) !== -1) {
+            var createdMs = o.created_at ? new Date(o.created_at).getTime() : 0;
+            if (!countingFromMs || createdMs >= countingFromMs) {
+              paidOrders += 1;
+              paidSales += Number(o.total_amount || 0);
+            }
+          }
+        });
+
+        var delMap = latestDeliveredAtByDonation();
+        var threeMonthsAgo = new Date();
+        threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
+        var cutoffMs = threeMonthsAgo.getTime();
+        var surplus3m = 0;
+        var deliveredAll = 0;
+
+        donations.forEach(function (d) {
+          if (String(d.partner_id) !== String(partnerId)) return;
+          if (d.donor_type !== "partner" || d.order_id != null || d.forwarded_from_id != null) return;
+          if (d.status !== "delivered") return;
+          var qty = (d.donation_items || []).reduce(function (s, it) { return s + Number(it.quantity || 0); }, 0);
+          deliveredAll += qty;
+          var delTs = delMap[String(d.id)] || 0;
+          if (delTs >= cutoffMs) surplus3m += qty;
+        });
+
+        return {
+          paidOrders: paidOrders,
+          paidSales: paidSales,
+          completedOrders: completedOrders,
+          surplus3m: surplus3m,
+          deliveredAll: deliveredAll
+        };
+      }
+
+      function renderSubPayments() {
+        var pendingBody = document.getElementById("sub-pending-body");
+        var historyBody = document.getElementById("sub-history-body");
+        var pendingCountEl = document.getElementById("sub-pending-count");
+        if (!pendingBody || !historyBody) return;
+
+        var sorted = subPayments.slice().sort(function (a, b) {
+          return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+        });
+
+        var pendingRows = sorted.filter(function (p) { return p.status === "pending"; });
+        if (pendingCountEl) pendingCountEl.textContent = pendingRows.length + " pending";
+
+        if (!pendingRows.length) {
+          pendingBody.innerHTML = A.emptyRow(7, "No pending subscription payments awaiting confirmation.");
+        } else {
+          pendingBody.innerHTML = pendingRows.map(function (p) {
+            var discText = Number(p.discount_percent || 0) > 0
+              ? (Number(p.discount_percent) + "% off (base " + A.money(p.base_price_egp) + ")")
+              : "No discount";
+            var cardText = p.card_last4
+              ? (A.esc(p.card_brand || "Card") + " •••• " + A.esc(p.card_last4) +
+                 (p.card_exp_month && p.card_exp_year ? '<span class="cell-sub">Exp ' + String(p.card_exp_month).padStart(2, "0") + "/" + p.card_exp_year + (p.requested_auto_renew ? " · Auto-renew" : "") + "</span>" : ""))
+              : "—";
+            return '<tr>' +
+              '<td class="cell-title">SP-' + String(p.id).padStart(4, "0") + '</td>' +
+              '<td><span class="cell-title">' + A.esc(partnerName(p.partner_id)) + '</span></td>' +
+              '<td>' + A.esc(subPlanLabel(p.plan_code)) + '</td>' +
+              '<td><strong>' + A.money(p.amount_egp) + '</strong><span class="cell-sub">' + A.esc(discText) + '</span></td>' +
+              '<td>' + cardText + '</td>' +
+              '<td>' + A.esc(A.timeAgo(p.created_at)) + '</td>' +
+              '<td><div class="actions">' +
+                '<input class="inline-note-input" type="text" maxlength="200" placeholder="Optional note…" data-sub-pay-note="' + p.id + '" aria-label="Note for payment SP-' + p.id + '">' +
+                '<button class="btn small solid" type="button" data-sub-pay-decision="approve" data-id="' + p.id + '">Confirm</button>' +
+                '<button class="btn small danger" type="button" data-sub-pay-decision="reject" data-id="' + p.id + '">Reject</button>' +
+              '</div></td>' +
+            '</tr>';
+          }).join("");
+        }
+
+        var historyRows = sorted.filter(function (p) {
+          if (subPayFilter === "renewal") return p.kind === "renewal";
+          if (subPayFilter === "initial") return p.kind === "initial";
+          return true;
+        });
+
+        if (!historyRows.length) {
+          historyBody.innerHTML = A.emptyRow(8, subPayFilter === "renewal" ? "No automatic renewals logged yet." : "No subscription payment history yet.");
+        } else {
+          historyBody.innerHTML = historyRows.map(function (p) {
+            var kindBadge = p.kind === "renewal"
+              ? '<span class="badge running">Auto renewal</span><span class="cell-sub">' + A.esc(p.method || "card_demo_auto") + '</span>'
+              : '<span class="badge open">Initial</span><span class="cell-sub">' + A.esc(p.method || "card_demo") + '</span>';
+            var cardText = p.card_last4 ? (A.esc(p.card_brand || "Card") + " •••• " + A.esc(p.card_last4)) : "—";
+            var periodSub = (p.period_start && p.period_end)
+              ? (A.dateLabel(p.period_start) + " → " + A.dateLabel(p.period_end))
+              : (p.note || "—");
+            return '<tr>' +
+              '<td class="cell-title">SP-' + String(p.id).padStart(4, "0") + '</td>' +
+              '<td>' + A.esc(partnerName(p.partner_id)) + '</td>' +
+              '<td>' + A.esc(subPlanLabel(p.plan_code)) + (Number(p.discount_percent || 0) > 0 ? '<span class="cell-sub">' + Number(p.discount_percent) + '% discount</span>' : '') + '</td>' +
+              '<td>' + kindBadge + '</td>' +
+              '<td><strong>' + A.money(p.amount_egp) + '</strong></td>' +
+              '<td>' + cardText + '</td>' +
+              '<td>' + A.badge(p.status) + '</td>' +
+              '<td>' + A.esc(A.dateLabel(p.confirmed_at || p.created_at)) + '<span class="cell-sub">' + A.esc(periodSub) + '</span></td>' +
+            '</tr>';
+          }).join("");
+        }
+      }
+
+      function renderProApps() {
+        var body = document.getElementById("pro-apps-body");
+        var countEl = document.getElementById("pro-apps-count");
+        if (!body) return;
+
+        var pendingCount = proApps.filter(function (a) { return a.status === "pending"; }).length;
+        if (countEl) countEl.textContent = pendingCount + " pending";
+
+        var sorted = proApps.slice().sort(function (a, b) {
+          var aPend = a.status === "pending" ? 1 : 0;
+          var bPend = b.status === "pending" ? 1 : 0;
+          if (aPend !== bPend) return bPend - aPend;
+          return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+        }).filter(function (a) {
+          return proFilter === "all" || a.status === proFilter;
+        });
+
+        if (!sorted.length) {
+          body.innerHTML = A.emptyRow(7, "No Pro applications in this view.");
+          return;
+        }
+
+        body.innerHTML = sorted.map(function (app) {
+          var p = byId(partners, app.partner_id);
+          var sub = businessSubs.find(function (s) { return String(s.partner_id) === String(app.partner_id); }) || null;
+          var m = partnerMetrics(app.partner_id, sub);
+          var actionCell = "";
+          if (app.status === "pending") {
+            actionCell = '<div class="actions">' +
+              '<input class="inline-note-input" type="text" maxlength="250" placeholder="Review note…" data-pro-note="' + app.id + '" aria-label="Review note for Pro application #' + app.id + '">' +
+              '<button class="btn small solid" type="button" data-pro-decision="approve" data-id="' + app.id + '">Approve</button>' +
+              '<button class="btn small danger" type="button" data-pro-decision="reject" data-id="' + app.id + '">Reject</button>' +
+            '</div>';
+          } else if (app.status === "approved") {
+            var cs = app.campaign_status || "not_started";
+            actionCell = '<div class="assign-control">' +
+              '<select data-campaign-select="' + app.id + '" aria-label="Campaign status for ' + A.esc(partnerName(app.partner_id)) + '">' +
+                '<option value="not_started"' + (cs === "not_started" ? " selected" : "") + '>Not started</option>' +
+                '<option value="planned"' + (cs === "planned" ? " selected" : "") + '>Planned</option>' +
+                '<option value="running"' + (cs === "running" ? " selected" : "") + '>Running</option>' +
+                '<option value="done"' + (cs === "done" ? " selected" : "") + '>Done</option>' +
+              '</select>' +
+              '<button class="btn small solid" type="button" data-campaign-save="' + app.id + '">Save</button>' +
+            '</div>';
+          } else {
+            actionCell = '<span class="muted">' + A.esc(app.review_note || app.status) + '</span>';
+          }
+
+          return '<tr>' +
+            '<td><span class="cell-title">' + A.esc(partnerName(app.partner_id)) + '</span><span class="cell-sub">' + A.esc((p && p.city) || "—") + ' · ' + A.esc(A.dateLabel(app.created_at)) + '</span></td>' +
+            '<td>' + A.esc(app.message || "—") + (app.review_note && app.status !== "rejected" ? '<span class="cell-sub">Note: ' + A.esc(app.review_note) + '</span>' : '') + '</td>' +
+            '<td><strong>' + m.surplus3m + '</strong><span class="cell-sub">Snapshot: ' + Number(app.surplus_meals_3m || 0) + '</span></td>' +
+            '<td><strong>' + m.deliveredAll + '</strong></td>' +
+            '<td><strong>' + m.completedOrders + '</strong></td>' +
+            '<td>' + A.badge(app.status) + (app.status === "approved" ? '<span class="cell-sub">' + A.badge(app.campaign_status || "not_started") + '</span>' : '') + '</td>' +
+            '<td>' + actionCell + '</td>' +
+          '</tr>';
+        }).join("");
+      }
+
+      function renderSubBusinesses() {
+        var body = document.getElementById("sub-biz-body");
+        var countEl = document.getElementById("sub-biz-count");
+        var summaryEl = document.getElementById("sub-desk-summary");
+        if (!body) return;
+
+        var rows = partners.map(function (p) {
+          var sub = businessSubs.find(function (s) { return String(s.partner_id) === String(p.id); }) || null;
+          var plan = sub && subPlanByCode(sub.plan_code);
+          var isProActive = !!(sub && sub.status === "active" && plan && plan.tier === "pro");
+          var hasApprovedPro = proApps.some(function (a) { return String(a.partner_id) === String(p.id) && a.status === "approved"; });
+          var metrics = partnerMetrics(p.id, sub);
+          return {
+            partner: p,
+            sub: sub,
+            status: (sub && sub.status) || "trial",
+            planCode: (sub && sub.plan_code) || null,
+            isProActive: isProActive,
+            hasApprovedPro: hasApprovedPro,
+            metrics: metrics
+          };
+        });
+
+        var activeCnt = rows.filter(function (r) { return r.status === "active"; }).length;
+        var graceCnt = rows.filter(function (r) { return r.status === "grace"; }).length;
+        var suspCnt = rows.filter(function (r) { return r.status === "suspended"; }).length;
+        if (summaryEl) summaryEl.textContent = activeCnt + " active · " + graceCnt + " grace · " + suspCnt + " suspended";
+        if (countEl) countEl.textContent = rows.length + " business" + (rows.length === 1 ? "" : "es");
+
+        var filtered = rows.filter(function (r) {
+          if (subBizFilter === "all") return true;
+          if (subBizFilter === "pro") return r.isProActive;
+          return r.status === subBizFilter;
+        }).sort(function (a, b) {
+          var rank = { suspended: 0, grace: 1, active: 2, trial: 3 };
+          if ((rank[a.status] ?? 9) !== (rank[b.status] ?? 9)) return (rank[a.status] ?? 9) - (rank[b.status] ?? 9);
+          return String(a.partner.business_name || "").localeCompare(String(b.partner.business_name || ""));
+        });
+
+        if (!filtered.length) {
+          body.innerHTML = A.emptyRow(8, "No businesses match this subscription filter.");
+          return;
+        }
+
+        body.innerHTML = filtered.map(function (r) {
+          var sub = r.sub;
+          var graceDays = (sub && sub.grace_ends_at)
+            ? Math.max(0, Math.ceil((new Date(sub.grace_ends_at).getTime() - Date.now()) / 86400000))
+            : null;
+          var canExtend = r.status === "grace" || r.status === "suspended";
+          var proCell = r.isProActive
+            ? '<span class="badge pro">Pro</span>'
+            : (r.hasApprovedPro ? '<span class="badge approved">Approved</span>' : '<span class="muted">—</span>');
+          var planCell = A.esc(r.status === "trial" ? "Free Trial" : subPlanLabel(r.planCode)) +
+            (sub && sub.auto_renew ? '<span class="cell-sub">Auto-renew on</span>' : '');
+          var actionCell = canExtend
+            ? '<button class="btn small" type="button" data-extend-grace="' + r.partner.id + '">Extend grace</button>'
+            : '<span class="muted">—</span>';
+
+          return '<tr>' +
+            '<td><span class="cell-title">' + A.esc(r.partner.business_name || ("Partner #" + r.partner.id)) + '</span><span class="cell-sub">' + A.esc(r.partner.city || "—") + (r.partner.is_verified ? "" : " · Unverified") + '</span></td>' +
+            '<td>' + A.badge(r.status) + '</td>' +
+            '<td>' + planCell + '</td>' +
+            '<td><strong>' + r.metrics.paidOrders + ' / 50</strong><span class="cell-sub">' + A.money(r.metrics.paidSales) + ' / EGP 5,000</span></td>' +
+            '<td>' + (sub && sub.current_period_end ? A.esc(A.dateLabel(sub.current_period_end)) : "—") + '</td>' +
+            '<td>' + (sub && sub.grace_ends_at ? (A.esc(A.dateLabel(sub.grace_ends_at)) + (r.status === "grace" ? '<span class="cell-sub">' + graceDays + 'd left</span>' : '')) : "—") + '</td>' +
+            '<td>' + proCell + '</td>' +
+            '<td>' + actionCell + '</td>' +
+          '</tr>';
+        }).join("");
+      }
+
+      function openExtendGraceDialog(partnerId) {
+        extendGracePartnerId = Number(partnerId);
+        document.getElementById("extend-grace-title").textContent = "Extend grace — " + partnerName(extendGracePartnerId);
+        document.getElementById("extend-grace-days").value = "7";
+        document.getElementById("extend-grace-note").value = "";
+        var dlg = document.getElementById("extend-grace-dialog");
+        if (typeof dlg.showModal === "function") dlg.showModal();
+        else dlg.setAttribute("open", "");
+      }
+
+      function renderAll() {
+        renderKpis();
+        renderVerifications();
+        renderOrders();
+        renderPayments();
+        renderSubPayments();
+        renderProApps();
+        renderSubBusinesses();
+        renderRecommendations();
+        renderDonations();
+        renderInquiries();
+        renderHealth();
+        renderActivity();
+      }
+
+      document.addEventListener("click", async function (event) {
+        if (event.target.closest("#run-sub-jobs-btn")) {
+          var jobBtn = event.target.closest("#run-sub-jobs-btn");
+          jobBtn.disabled = true;
+          jobBtn.textContent = "Running…";
+          var jobRes = await A.callRpc("wafra_admin_run_jobs");
+          jobBtn.disabled = false;
+          jobBtn.textContent = "Run checks now";
+          if (!jobRes.ok) {
+            A.reportError(jobRes.error, "Run subscription checks");
+            return;
+          }
+          var d = jobRes.data || {};
+          A.toast("Checks complete: " + (d.suspended || 0) + " suspended, " + (d.renewed || 0) + " renewed, " + (d.moved_to_grace || 0) + " moved to grace.");
+          await load();
+          renderAll();
+          return;
+        }
+
+        var subPayFilterBtn = event.target.closest("[data-sub-pay-filter]");
+        if (subPayFilterBtn) {
+          subPayFilter = subPayFilterBtn.getAttribute("data-sub-pay-filter");
+          document.querySelectorAll("[data-sub-pay-filter]").forEach(function (btn) {
+            btn.classList.toggle("active", btn === subPayFilterBtn);
+          });
+          renderSubPayments();
+          return;
+        }
+
+        var proFilterBtn = event.target.closest("[data-pro-filter]");
+        if (proFilterBtn) {
+          proFilter = proFilterBtn.getAttribute("data-pro-filter");
+          document.querySelectorAll("[data-pro-filter]").forEach(function (btn) {
+            btn.classList.toggle("active", btn === proFilterBtn);
+          });
+          renderProApps();
+          return;
+        }
+
+        var subBizFilterBtn = event.target.closest("[data-sub-biz-filter]");
+        if (subBizFilterBtn) {
+          subBizFilter = subBizFilterBtn.getAttribute("data-sub-biz-filter");
+          document.querySelectorAll("[data-sub-biz-filter]").forEach(function (btn) {
+            btn.classList.toggle("active", btn === subBizFilterBtn);
+          });
+          renderSubBusinesses();
+          return;
+        }
+
+        var subPayBtn = event.target.closest("[data-sub-pay-decision]");
+        if (subPayBtn) {
+          var spId = Number(subPayBtn.getAttribute("data-id"));
+          var spApprove = subPayBtn.getAttribute("data-sub-pay-decision") === "approve";
+          var spNoteInput = document.querySelector('[data-sub-pay-note="' + spId + '"]');
+          var spNote = spNoteInput ? spNoteInput.value.trim() : "";
+          subPayBtn.disabled = true;
+          var spRes = await A.callRpc("wafra_confirm_subscription_payment", {
+            p_payment_id: spId,
+            p_approve: spApprove,
+            p_note: spNote || null
+          });
+          if (!spRes.ok) {
+            A.reportError(spRes.error, "Subscription payment review");
+            subPayBtn.disabled = false;
+            return;
+          }
+          A.toast("Subscription payment SP-" + String(spId).padStart(4, "0") + (spApprove ? " confirmed." : " rejected."));
+          await load();
+          renderAll();
+          return;
+        }
+
+        var proDecBtn = event.target.closest("[data-pro-decision]");
+        if (proDecBtn) {
+          var appId = Number(proDecBtn.getAttribute("data-id"));
+          var appApprove = proDecBtn.getAttribute("data-pro-decision") === "approve";
+          var appNoteInput = document.querySelector('[data-pro-note="' + appId + '"]');
+          var appNote = appNoteInput ? appNoteInput.value.trim() : "";
+          proDecBtn.disabled = true;
+          var proRes = await A.callRpc("wafra_review_pro_application", {
+            p_id: appId,
+            p_approve: appApprove,
+            p_note: appNote || null
+          });
+          if (!proRes.ok) {
+            A.reportError(proRes.error, "Pro application review");
+            proDecBtn.disabled = false;
+            return;
+          }
+          A.toast("Pro application #" + appId + (appApprove ? " approved." : " rejected."));
+          await load();
+          renderAll();
+          return;
+        }
+
+        var campSaveBtn = event.target.closest("[data-campaign-save]");
+        if (campSaveBtn) {
+          var cAppId = Number(campSaveBtn.getAttribute("data-campaign-save"));
+          var cSel = document.querySelector('[data-campaign-select="' + cAppId + '"]');
+          var cStatus = cSel ? cSel.value : "not_started";
+          campSaveBtn.disabled = true;
+          var campRes = await A.callRpc("wafra_set_campaign_status", {
+            p_id: cAppId,
+            p_status: cStatus
+          });
+          if (!campRes.ok) {
+            A.reportError(campRes.error, "Campaign status update");
+            campSaveBtn.disabled = false;
+            return;
+          }
+          A.toast("Campaign status updated to " + cStatus.replace(/_/g, " ") + ".");
+          await load();
+          renderAll();
+          return;
+        }
+
+        var extendBtn = event.target.closest("[data-extend-grace]");
+        if (extendBtn) {
+          openExtendGraceDialog(extendBtn.getAttribute("data-extend-grace"));
+          return;
+        }
+
+        if (event.target.closest("#extend-grace-close") || event.target.closest("#extend-grace-cancel")) {
+          var gDlg = document.getElementById("extend-grace-dialog");
+          if (gDlg && gDlg.open) gDlg.close();
+          extendGracePartnerId = null;
+          return;
+        }
+
+        var inquiryFilterBtn = event.target.closest("[data-inquiry-filter]");
+        if (inquiryFilterBtn) {
+          inquiryFilter = inquiryFilterBtn.getAttribute("data-inquiry-filter");
+          document.querySelectorAll("[data-inquiry-filter]").forEach(function (btn) {
+            btn.classList.toggle("active", btn === inquiryFilterBtn);
+          });
+          renderInquiries();
+          return;
+        }
+
+        var inquiryStatusBtn = event.target.closest("[data-inquiry-status]");
+        if (inquiryStatusBtn) {
+          var inqId = Number(inquiryStatusBtn.getAttribute("data-id"));
+          var nextStatus = inquiryStatusBtn.getAttribute("data-inquiry-status");
+          inquiryStatusBtn.disabled = true;
+          var inqRes = await A.updateRow("contact_inquiries", { status: nextStatus }, { id: inqId });
+          if (!inqRes.ok) {
+            A.reportError(inqRes.error, "Inquiry update");
+            inquiryStatusBtn.disabled = false;
+            return;
+          }
+          var target = inquiries.find(function (r) { return String(r.id) === String(inqId); });
+          if (target) target.status = nextStatus;
+          A.toast("INQ-" + String(inqId).padStart(4, "0") + " → " + nextStatus.replace(/_/g, " "));
+          renderInquiries();
+          return;
+        }
+
+        if (event.target.closest("#review-close")) {
+          document.getElementById("review-dialog").close();
+          return;
+        }
+
+        var approveBtn = event.target.closest("#review-approve");
+        if (approveBtn) { await reviewDecision(true); return; }
+
+        var rejectBtn = event.target.closest("#review-reject");
+        if (rejectBtn) { await reviewDecision(false); return; }
+
+        var reviewBtn = event.target.closest("[data-review]");
+        if (reviewBtn) {
+          reviewBtn.disabled = true;
+          await openReview(reviewBtn.getAttribute("data-review"));
+          reviewBtn.disabled = false;
+          return;
+        }
+
+        var removeRecBtn = event.target.closest("[data-remove-rec]");
+        if (removeRecBtn) {
+          var recLocation = removeRecBtn.getAttribute("data-remove-rec");
+          removeRecBtn.disabled = true;
+          var removeRes = await A.callRpc("wafra_remove_recommended_charity", { p_location: recLocation });
+          if (!removeRes.ok) {
+            A.reportError(removeRes.error, "Remove recommendation");
+            removeRecBtn.disabled = false;
+            return;
+          }
+          A.toast("Removed recommendation for " + recLocation + ".");
+          await load();
+          renderAll();
+          return;
+        }
+
+        var assignBtn = event.target.closest("[data-assign-donation]");
+        if (assignBtn) {
+          var donationId = Number(assignBtn.getAttribute("data-assign-donation"));
+          var select = document.querySelector('[data-assign-select="' + donationId + '"]');
+          var charityId = select ? Number(select.value) : 0;
+          if (!charityId) { A.toast("Pick a verified charity first.", "error"); return; }
+          assignBtn.disabled = true;
+          var assignRes = await A.callRpc("wafra_assign_donation_charity", { p_donation_id: donationId, p_charity_id: charityId });
+          if (!assignRes.ok) {
+            A.reportError(assignRes.error, "Charity assignment");
+            assignBtn.disabled = false;
+            return;
+          }
+          var assignedCharity = byId(charities, charityId);
+          A.toast("DN-" + String(donationId).padStart(4, "0") + " assigned to " + (assignedCharity ? assignedCharity.name : "charity") + ".");
+          await load();
+          renderAll();
+          return;
+        }
+
+        var paymentBtn = event.target.closest("[data-payment-decision]");
+        if (paymentBtn) {
+          var paymentId = Number(paymentBtn.getAttribute("data-id"));
+          var approve = paymentBtn.getAttribute("data-payment-decision") === "approve";
+          paymentBtn.disabled = true;
+          var outcome = await A.callRpc("wafra_confirm_payment", { payment_id: paymentId, approve: approve });
+          if (!outcome.ok) {
+            A.reportError(outcome.error, "Payment confirmation");
+            paymentBtn.disabled = false;
+            return;
+          }
+          A.toast("Demo payment " + (approve ? "confirmed" : "rejected") + ".");
+          await load();
+          renderAll();
+          return;
+        }
+
+        var filterBtn = event.target.closest("[data-filter]");
+        if (filterBtn) {
+          filter = filterBtn.getAttribute("data-filter");
+          document.querySelectorAll("[data-filter]").forEach(function (btn) { btn.classList.toggle("active", btn === filterBtn); });
+          renderVerifications();
+          return;
+        }
+
+        var decisionBtn = event.target.closest("[data-decision]");
+        if (decisionBtn) {
+          var id = decisionBtn.getAttribute("data-id");
+          var table = decisionBtn.getAttribute("data-table");
+          var decision = decisionBtn.getAttribute("data-decision");
+          var row = (table === "partners" ? partners : charities).find(function (item) { return String(item.id) === String(id); });
+          if (!row) return;
+          decisionBtn.disabled = true;
+          var patch = table !== "partners"
+            ? { is_verified: decision === "approve" }
+            : (decision === "approve"
+              ? { is_verified: true, reviewed_at: new Date().toISOString(), review_note: null }
+              : { is_verified: false, reviewed_at: new Date().toISOString(), review_note: "Application rejected by the Wafra team." });
+          var result = await A.updateRow(table, patch, { id: row.id });
+          if (!result.ok) {
+            A.reportError(result.error, "Verification update");
+            decisionBtn.disabled = false;
+            return;
+          }
+          row.is_verified = decision === "approve";
+          A.toast((row.business_name || row.name) + (decision === "approve" ? " approved." : " marked pending."));
+          renderAll();
+          return;
+        }
+
+        if (event.target.closest("#open-add-charity-btn") || event.target.closest("[data-open-add-charity]")) {
+          openAddCharityDialog();
+          return;
+        }
+
+        if (event.target.closest("#add-charity-close") || event.target.closest("#add-charity-cancel")) {
+          var acDlg = document.getElementById("add-charity-dialog");
+          if (acDlg && acDlg.open) acDlg.close();
+          return;
+        }
+
+        if (event.target.closest("#refresh-btn")) {
+          await load();
+          renderAll();
+          A.toast("Dashboard refreshed from Supabase.");
+        }
+      });
+
+      function openAddCharityDialog() {
+        var dlg = document.getElementById("add-charity-dialog");
+        var form = document.getElementById("add-charity-form");
+        var dl = document.getElementById("charity-city-list");
+        if (form) form.reset();
+        var ver = document.getElementById("charity-verified");
+        if (ver) ver.checked = true;
+        if (dl) {
+          dl.innerHTML = availableLocations().map(function (loc) {
+            return '<option value="' + A.esc(loc) + '"></option>';
+          }).join("");
+        }
+        if (dlg && typeof dlg.showModal === "function") dlg.showModal();
+        else if (dlg) dlg.setAttribute("open", "");
+        var nameInput = document.getElementById("charity-name");
+        if (nameInput) nameInput.focus();
+      }
+
+      document.getElementById("add-charity-form").addEventListener("submit", async function (event) {
+        event.preventDefault();
+        var name = document.getElementById("charity-name").value.trim();
+        var city = document.getElementById("charity-city").value.trim();
+        var reg = document.getElementById("charity-reg").value.trim();
+        var address = document.getElementById("charity-address").value.trim();
+        var desc = document.getElementById("charity-desc").value.trim();
+        var ownerEmail = document.getElementById("charity-owner-email").value.trim();
+        var isVerified = document.getElementById("charity-verified").checked;
+
+        if (name.length < 2 || city.length < 2) {
+          A.toast("Please enter both a charity name and city.", "error");
+          return;
+        }
+
+        var submitBtn = document.getElementById("add-charity-submit");
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Creating…";
+
+        var res = await A.callRpc("wafra_admin_create_charity", {
+          p_name: name,
+          p_city: city,
+          p_address: address || null,
+          p_registration_number: reg || null,
+          p_description: desc || null,
+          p_owner_email: ownerEmail || null,
+          p_is_verified: isVerified
+        });
+
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Create charity";
+
+        if (!res.ok) {
+          var msg = (res.error && res.error.message) ? res.error.message : "Could not create charity.";
+          if (/wafra_admin_create_charity/i.test(msg) && /not find|does not exist/i.test(msg)) {
+            A.toast("Run migration 20261205000000_admin_create_charity.sql in Supabase SQL Editor first.", "error");
+          } else {
+            A.reportError(res.error, "Add charity");
+          }
+          return;
+        }
+
+        var dlg = document.getElementById("add-charity-dialog");
+        if (dlg && dlg.open) dlg.close();
+        A.toast("Charity \"" + name + "\" added" + (isVerified ? " and verified." : " (pending approval)."));
+        await load();
+        renderAll();
+      });
+
+      document.getElementById("extend-grace-form").addEventListener("submit", async function (event) {
+        event.preventDefault();
+        if (!extendGracePartnerId) return;
+        var days = Math.round(Number(document.getElementById("extend-grace-days").value || 0));
+        var note = document.getElementById("extend-grace-note").value.trim();
+        if (!isFinite(days) || days < 1 || days > 365) {
+          A.toast("Enter between 1 and 365 days.", "error");
+          return;
+        }
+        var submitBtn = document.getElementById("extend-grace-submit");
+        submitBtn.disabled = true;
+        var res = await A.callRpc("wafra_admin_extend_grace", {
+          p_partner_id: extendGracePartnerId,
+          p_days: days,
+          p_note: note || null
+        });
+        submitBtn.disabled = false;
+        if (!res.ok) {
+          A.reportError(res.error, "Extend grace");
+          return;
+        }
+        var dlg = document.getElementById("extend-grace-dialog");
+        if (dlg && dlg.open) dlg.close();
+        A.toast("Grace extended for " + partnerName(extendGracePartnerId) + " until " + A.dateLabel(res.data) + ".");
+        extendGracePartnerId = null;
+        await load();
+        renderAll();
+      });
+
+      document.getElementById("rec-location").addEventListener("change", syncRecCharityOptions);
+      document.getElementById("rec-form").addEventListener("submit", async function (event) {
+        event.preventDefault();
+        var location = document.getElementById("rec-location").value;
+        var charityId = document.getElementById("rec-charity").value;
+        if (!location || !charityId) {
+          A.toast("Choose both a location and a verified charity.", "error");
+          return;
+        }
+        var saveBtn = document.getElementById("rec-save-btn");
+        saveBtn.disabled = true;
+        var res = await A.callRpc("wafra_set_recommended_charity", {
+          p_location: location,
+          p_charity_id: Number(charityId)
+        });
+        saveBtn.disabled = false;
+        if (!res.ok) {
+          A.reportError(res.error, "Save recommendation");
+          return;
+        }
+        A.toast("Recommended charity saved for " + location + ".");
+        await load();
+        renderAll();
+      });
+
+      A.init(["admin"]).then(async function () {
+        if (!A.isLive()) return;
+        await load();
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>

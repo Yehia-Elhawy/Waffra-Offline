@@ -1,0 +1,2457 @@
+<!DOCTYPE html>
+<html lang="en" class="auth-pending">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Wafra | Your Checkout</title>
+
+  <!-- Google Fonts: DM Sans (body) + Kaf Gulzar (headings) -->
+  <link rel="stylesheet" href="assets/css/demo-payment.css">
+
+  <style>
+    /* =====================================================================
+       TABLE OF CONTENTS
+       1.  Variables & global reset      (same as index.html)
+       2.  Shared text styles            (same as index.html)
+       3.  Navbar                        (same as index.html)
+       4.  Buttons                       (same as index.html)
+       5.  Checkout: page title
+       6.  Checkout: section headers
+       7.  Checkout: cart items + summaries
+       8.  Checkout: delivery information
+       9.  Checkout: donation destination
+       10. Checkout: order overview
+       11. Footer                        (same as index.html)
+       12. Responsive
+       13. Reduced motion
+    ===================================================================== */
+
+
+    /* =====================================================================
+       1. VARIABLES & GLOBAL RESET
+    ===================================================================== */
+
+    :root{
+      --cream: #F6F5EB;
+      --cream-dark: #F5F2E9;
+      --green: #213A27;
+      --green-dark: #182B1D;
+      --green-light: #7D8866;
+      --sage: #DCE1D4;
+      --sage-card: #E5E6D4;
+      --lime: #E6F8C1;
+      --pink: #FA4278;
+      --red: #E5253D;
+
+      /* Side space shared by the navbar and the checkout content,
+         so the logo, the content and the icons line up */
+      --gutter: clamp(16px, 4vw, 64px);
+
+      --font-body: 'DM Sans', sans-serif;
+      --font-display: 'Kaf Gulzar', Georgia, serif;
+    }
+
+    *{ margin: 0; padding: 0; box-sizing: border-box; }
+
+    html{
+      scroll-behavior: smooth;
+      scroll-padding-top: 90px;
+    }
+
+    body{
+      font-family: var(--font-body);
+      background: var(--cream);
+      color: var(--green);
+      overflow-x: hidden;
+    }
+
+    img{ display: block; max-width: 100%; }
+    a{ color: inherit; text-decoration: none; }
+    button{ font-family: inherit; cursor: pointer; }
+    [hidden]{ display: none !important; }
+
+    .container{
+      width: min(1200px, calc(100% - 48px));
+      margin: 0 auto;
+    }
+
+
+    /* =====================================================================
+       2. SHARED TEXT STYLES
+    ===================================================================== */
+
+    .section-title{
+      font-family: var(--font-display);
+      font-size: clamp(36px, 4.2vw, 56px);
+      font-weight: 400;
+      line-height: 1.2;
+    }
+
+    .eyebrow{
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+    }
+
+
+    /* =====================================================================
+       3. NAVBAR
+    ===================================================================== */
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    
+
+    
+
+    
+
+    /* --- Logged-in icons: notifications + account --- */
+
+    .icon-button{
+      position: relative;
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--green);
+      border-radius: 9px;
+      background: transparent;
+      color: var(--green);
+      transition: background 0.25s ease;
+    }
+
+    .icon-button:hover{ background: var(--sage); }
+
+    /* Small dot = unread notifications (remove the span when there are none) */
+    .notif-dot{
+      position: absolute;
+      top: 5px;
+      right: 6px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green-light);
+      border: 1.5px solid var(--cream);
+    }
+
+    .profile-button{
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: none;
+      border-radius: 9px;
+      background: var(--green);
+      color: var(--cream);
+      transition: background 0.25s ease, transform 0.25s ease;
+    }
+
+    .profile-button:hover{ background: var(--green-dark); transform: translateY(-1px); }
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    
+
+
+    /* =====================================================================
+       4. BUTTONS (same as index.html, green variant)
+    ===================================================================== */
+
+    .main-button,
+    .secondary-button{
+      min-height: 55px;
+      padding: 0 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      transition: all 0.25s ease;
+    }
+
+    .main-button{
+      background: var(--green);
+      color: var(--cream);
+      border: 1px solid var(--green);
+    }
+
+    .main-button:hover{
+      background: var(--green-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+    }
+
+    .secondary-button{
+      background: transparent;
+      color: var(--green);
+      border: 1px solid var(--green);
+    }
+
+    .secondary-button:hover{
+      background: var(--sage);
+      transform: translateY(-2px);
+    }
+
+
+    /* =====================================================================
+       5. CHECKOUT: STEPPER + PAGE TITLE + JUMP BAR
+    ===================================================================== */
+
+    .checkout-page{
+      padding: clamp(32px, 4vw, 52px) 0 clamp(68px, 7vw, 100px);
+    }
+
+    .checkout-container{
+      width: min(1240px, calc(100% - 48px));
+      margin: 0 auto;
+    }
+
+    .checkout-stepper{
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      font-size: 12.5px;
+      color: #6B776D;
+    }
+
+    .stepper-step{
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+    }
+
+    .stepper-step.active{
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .stepper-num{
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 1px solid #C6CEC0;
+      background: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .stepper-step.active .stepper-num{
+      border-color: var(--green);
+      background: var(--green);
+      color: var(--cream);
+    }
+
+    .stepper-line{
+      width: 34px;
+      height: 1px;
+      background: #CFD6C9;
+    }
+
+    .checkout-head{
+      text-align: center;
+      margin-bottom: clamp(28px, 3.5vw, 40px);
+    }
+
+    .checkout-head p:not(.eyebrow):not(.demo-payment-note){
+      max-width: 490px;
+      margin: 12px auto 0;
+      color: #526055;
+      font-size: 14.5px;
+      line-height: 1.75;
+    }
+
+    .checkout-head .demo-payment-note{
+      max-width: 680px;
+      margin: 18px auto 0;
+    }
+
+    /* Quick jump strip across top */
+    .checkout-jump-bar{
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .jump-card{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 20px;
+      border-radius: 16px;
+      border: 1px solid var(--sage);
+      background: #fff;
+      box-shadow: 0 8px 22px rgba(33, 58, 39, .04);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .jump-card:hover{
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(33, 58, 39, .08);
+    }
+
+    .jump-card.is-dark{
+      background: var(--green);
+      border-color: var(--green);
+      color: var(--cream);
+    }
+
+    .jump-left{
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .jump-icon{
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--sage);
+      color: var(--green);
+    }
+
+    .jump-card.is-dark .jump-icon{
+      background: rgba(246, 245, 235, 0.14);
+      color: var(--cream);
+    }
+
+    .jump-icon svg{
+      width: 19px;
+      height: 19px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .jump-title{
+      display: block;
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .jump-meta{
+      display: block;
+      margin-top: 2px;
+      font-size: 12.5px;
+      color: #526055;
+    }
+
+    .jump-card.is-dark .jump-meta{
+      color: rgba(246, 245, 235, 0.8);
+    }
+
+    .jump-pill-btn{
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      background: #D9E0CD;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+
+    /* =====================================================================
+       6. CHECKOUT: 2-COLUMN LAYOUT + SECTION CARDS
+    ===================================================================== */
+
+    .checkout-layout{
+      display: grid;
+      grid-template-columns: minmax(0, 1.62fr) minmax(310px, 0.9fr);
+      gap: 26px;
+      align-items: start;
+    }
+
+    .checkout-main-col{
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+      min-width: 0;
+    }
+
+    .checkout-card{
+      background: #fff;
+      border: 1px solid var(--sage);
+      border-radius: 20px;
+      box-shadow: 0 12px 32px rgba(33, 58, 39, .05);
+      overflow: hidden;
+    }
+
+    .card-head{
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 24px 28px 20px;
+    }
+
+    .card-head-left{
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .section-icon{
+      width: 48px;
+      height: 48px;
+      flex: 0 0 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--sage);
+      color: var(--green);
+    }
+    .section-icon svg{
+      width: 21px;
+      height: 21px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .card-head h2{
+      font-family: var(--font-display);
+      font-size: clamp(26px, 2.5vw, 32px);
+      font-weight: 400;
+      line-height: 1.2;
+    }
+
+    .card-head p{
+      margin-top: 4px;
+      color: #526055;
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+
+    .section-count-pill{
+      flex: 0 0 auto;
+      margin-top: 4px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--sage-card);
+      color: var(--green);
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .main-button:disabled,
+    .secondary-button:disabled{
+      opacity: .45;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .destination.is-locked .option-grid{
+      opacity: .55;
+    }
+
+    .option-card:disabled{
+      cursor: not-allowed;
+      transform: none;
+      border-color: var(--sage);
+      background: var(--cream-dark);
+      box-shadow: none;
+    }
+
+    .option-card:disabled:hover{
+      transform: none;
+      border-color: var(--sage);
+    }
+
+    .option-card.is-unavailable{
+      opacity: .58;
+    }
+
+    .option-lock-tag{
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--sage);
+      color: var(--green);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      vertical-align: middle;
+    }
+
+    /* Heart icon */
+    .heart-svg{ width: 1em; height: 1em; overflow: visible; }
+    .heart-outline{ fill: none; stroke: var(--green); stroke-width: 1.8; stroke-linejoin: round; }
+    .heart-fill{ fill: var(--red); }
+
+
+    /* =====================================================================
+       7. CHECKOUT: CART ITEMS + CARD SUBTOTAL BAR
+    ===================================================================== */
+
+    .cart-items-wrap{
+      border-top: 1px solid rgba(33, 58, 39, .09);
+    }
+
+    .cart-item{
+      display: grid;
+      grid-template-columns: 78px minmax(0, 1fr) auto auto auto;
+      align-items: center;
+      gap: 18px;
+      padding: 18px 28px;
+      border-bottom: 1px solid rgba(33, 58, 39, .08);
+      background: #fff;
+    }
+
+    .cart-item:last-child{
+      border-bottom: none;
+    }
+
+    .cart-item img{
+      width: 78px;
+      height: 58px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: var(--sage);
+    }
+
+    .item-badge{
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 5px;
+      padding: 3px 9px;
+      border-radius: 30px;
+      background: var(--sage-card);
+      color: var(--green);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .item-badge.is-unavailable{
+      background: #FDECEB;
+      color: #B42318;
+      margin-left: 4px;
+    }
+
+    .cart-item.is-unavailable{
+      background: #FFF9F8;
+    }
+
+    .cart-item.is-unavailable img{
+      opacity: .6;
+    }
+
+    .item-unavail-note{
+      margin-top: 4px;
+      color: #B42318;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .item-name{
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .item-meta{
+      margin-top: 2px;
+      color: #526055;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    .item-meta strong{ color: var(--green); font-weight: 600; }
+
+    /* Pill Quantity stepper */
+    .qty{
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 10px;
+      border: 1px solid var(--sage);
+      border-radius: 999px;
+      background: #fff;
+    }
+
+    .qty button{
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--green);
+      font-size: 16px;
+      line-height: 1;
+      transition: background 0.2s ease;
+    }
+
+    .qty button:hover{ background: var(--sage); }
+    .qty-value{ min-width: 18px; text-align: center; font-size: 14px; font-weight: 700; }
+
+    .item-total{ text-align: right; min-width: 90px; }
+    .item-total small{ display: block; color: #67746A; font-size: 10.5px; }
+    .item-total strong{ display: block; margin: 1px 0; font-size: 16.5px; font-weight: 700; }
+
+    .remove-icon-btn{
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: #67746A;
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+    .remove-icon-btn:hover{
+      color: var(--red);
+      background: rgba(229, 37, 61, 0.08);
+    }
+
+    .empty-note{
+      margin: 18px 28px;
+      padding: 24px;
+      text-align: center;
+      border: 1px dashed var(--green-light);
+      border-radius: 14px;
+      color: #526055;
+      font-size: 14px;
+    }
+
+    /* Card subtotal sage bar */
+    .card-subtotal-bar{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 16px 28px;
+      background: #E2E5D6;
+    }
+
+    .subtotal-metrics{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 22px;
+      font-size: 13px;
+      color: #435247;
+    }
+
+    .subtotal-metrics strong{
+      color: var(--green);
+      font-weight: 700;
+      margin-left: 4px;
+    }
+
+    .subtotal-right{
+      text-align: right;
+    }
+
+    .subtotal-right small{
+      display: block;
+      font-size: 11px;
+      color: #526055;
+      margin-bottom: 2px;
+    }
+
+    .subtotal-right strong{
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+
+    /* =====================================================================
+       8. CHECKOUT: DELIVERY INFORMATION + CARD PAY FOOTER + DONATION NUDGE
+    ===================================================================== */
+
+    .delivery-block{
+      padding: 24px 28px 22px;
+    }
+
+    .delivery-head{
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 18px;
+      font-size: 15.5px;
+      font-weight: 700;
+    }
+
+    .delivery-head svg{
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .form-grid{
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .field label{
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #435247;
+    }
+
+    .field label em{
+      padding: 2px 8px;
+      border-radius: 20px;
+      background: var(--sage);
+      font-size: 10px;
+      font-style: normal;
+      font-weight: 600;
+      color: var(--green);
+    }
+
+    .address-box,
+    .field textarea{
+      width: 100%;
+      min-height: 92px;
+      padding: 14px 16px;
+      border: 1px solid var(--sage);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--green);
+      font-family: var(--font-body);
+      font-size: 13.5px;
+      line-height: 1.55;
+      outline: none;
+    }
+
+    .address-box{
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      border: 1.5px solid var(--green);
+    }
+    .address-box > span{
+      margin-top: 2px;
+      color: var(--green);
+      flex: 0 0 auto;
+    }
+    .address-box b{ display: block; font-size: 14px; margin-bottom: 2px; }
+    .address-box span{ color: #526055; font-size: 12.5px; }
+
+    .field textarea{ resize: vertical; }
+    .field textarea:focus{ border-color: var(--green); }
+
+    .change-address{
+      display: inline-block;
+      margin-top: 10px;
+      color: var(--green);
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .info-note{
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 14px;
+      color: #526055;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .info-note svg{
+      width: 14px;
+      height: 14px;
+      flex: 0 0 auto;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+    }
+
+    .card-footer-pay{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 28px;
+      border-top: 1px solid rgba(33, 58, 39, .08);
+      background: #fff;
+    }
+
+    .card-footer-pay .actions-hint{
+      margin: 0;
+      color: #526055;
+      font-size: 13px;
+    }
+
+    .secondary-button.compact{
+      min-height: 44px;
+      padding: 0 22px;
+      font-size: 13.5px;
+      background: #fff;
+      border-width: 1.5px;
+    }
+
+    .donation-nudge-bar{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 28px;
+      background: #D7DEC8;
+    }
+
+    .nudge-text strong{
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .nudge-text span{
+      display: block;
+      margin-top: 1px;
+      font-size: 12px;
+      color: #435247;
+    }
+
+    .nudge-btn{
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: var(--green);
+      color: var(--cream);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background 0.2s ease;
+    }
+    .nudge-btn:hover{ background: var(--green-dark); }
+
+
+    /* =====================================================================
+       9. CHECKOUT: DONATION DESTINATION
+    ===================================================================== */
+
+    .destination{
+      padding: 24px 28px;
+    }
+
+    .destination h3{
+      font-family: var(--font-display);
+      font-size: clamp(23px, 2.2vw, 28px);
+      font-weight: 400;
+      line-height: 1.25;
+    }
+
+    .destination > p{
+      margin-top: 6px;
+      color: #526055;
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+
+    .option-grid{
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .option-card{
+      display: flex;
+      gap: 12px;
+      padding: 18px 20px;
+      text-align: left;
+      border: 1px solid var(--sage);
+      border-radius: 14px;
+      background: #fff;
+      color: var(--green);
+      transition: all 0.2s ease;
+    }
+
+    .option-card:hover{ transform: translateY(-2px); border-color: var(--green); }
+
+    .option-card.selected{
+      border: 1.5px solid var(--green);
+      background: #fff;
+      box-shadow: 0 8px 20px rgba(33, 58, 39, .08);
+    }
+
+    .radio-dot{
+      width: 18px;
+      height: 18px;
+      flex: 0 0 18px;
+      margin-top: 2px;
+      border: 1.5px solid var(--green-light);
+      border-radius: 50%;
+      background: transparent;
+    }
+
+    .option-card.selected .radio-dot{
+      border-color: var(--green);
+      background: var(--green);
+      box-shadow: inset 0 0 0 3.5px #fff;
+    }
+
+    .option-card b{ display: block; margin-bottom: 4px; font-size: 14.5px; }
+    .option-card span{ color: #526055; font-size: 12.5px; line-height: 1.55; }
+
+    /* --- Charity dropdown (shown only after "I'll Choose a Charity") --- */
+
+    .charity-field{ margin-top: 18px; }
+    .charity-field[hidden]{ display: none; }
+
+    .charity-label{
+      display: block;
+      margin-bottom: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    .charity-label span{ color: var(--red); }
+
+    .charity-select{
+      border: 1px solid var(--sage);
+      border-radius: 14px;
+      background: #fff;
+      overflow: hidden;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .charity-select.open{
+      border: 1.5px solid var(--green);
+      box-shadow: 0 10px 24px rgba(33, 58, 39, .1);
+    }
+
+    .charity-select.error{ border-color: var(--red); }
+
+    .charity-trigger,
+    .charity-option{
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 13px 18px;
+      border: none;
+      background: transparent;
+      color: var(--green);
+      text-align: left;
+    }
+
+    .charity-trigger{ justify-content: space-between; }
+    .charity-trigger svg{ flex: 0 0 auto; transition: transform 0.25s ease; }
+    .charity-select.open .charity-trigger svg{ transform: rotate(180deg); }
+
+    .charity-current{ display: flex; align-items: center; gap: 14px; font-size: 14.5px; font-weight: 600; }
+    .charity-current.placeholder{ color: #526055; font-weight: 400; }
+
+    .charity-list{
+      list-style: none;
+      border-top: 1px solid var(--sage);
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .charity-list[hidden]{ display: none; }
+    .charity-list li + li{ border-top: 1px solid var(--sage); }
+
+    .charity-option{ transition: background 0.2s ease; }
+    .charity-option:hover{ background: var(--cream-dark); }
+    .charity-option.selected{ background: var(--sage-card); }
+
+    .charity-logo{
+      position: relative;
+      width: 40px;
+      height: 40px;
+      flex: 0 0 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: var(--sage);
+      color: var(--green-light);
+      overflow: hidden;
+    }
+
+    .charity-logo img{
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      padding: 4px;
+      object-fit: contain;
+      background: #fff;
+    }
+
+    .charity-name{ display: block; font-size: 14px; font-weight: 700; }
+    .charity-arabic{ display: block; margin-top: 2px; color: #526055; font-size: 12px; }
+
+    .charity-check{
+      width: 22px;
+      height: 22px;
+      margin-left: auto;
+      display: none;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--green);
+      color: var(--cream);
+    }
+
+    .charity-option.selected .charity-check{ display: grid; }
+
+    .option-status{
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 14px;
+      padding: 11px 16px;
+      border-radius: 10px;
+      background: #EAECE2;
+      color: #435247;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .option-status svg{
+      width: 15px;
+      height: 15px;
+      flex: 0 0 auto;
+      fill: none;
+      stroke: var(--green);
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+
+    /* =====================================================================
+       10. CHECKOUT: RIGHT STICKY ORDER OVERVIEW SIDEBAR
+    ===================================================================== */
+
+    .overview-sidebar{
+      position: sticky;
+      top: 108px;
+      min-width: 0;
+    }
+
+    .overview-card{
+      padding: 26px 26px 24px;
+      text-align: left;
+      border: 1px solid var(--sage);
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 12px 32px rgba(33, 58, 39, .06);
+    }
+
+    .overview-card h2{
+      margin-bottom: 18px;
+      font-family: var(--font-display);
+      font-size: clamp(26px, 2.4vw, 31px);
+      font-weight: 400;
+      line-height: 1.2;
+    }
+
+    .ov-group{
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(33, 58, 39, .08);
+    }
+
+    .ov-group-title{
+      margin-bottom: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #7D8866;
+    }
+
+    .ov-line{
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+      font-size: 12.5px;
+      color: #435247;
+      line-height: 1.45;
+    }
+
+    .ov-line:last-child{ margin-bottom: 0; }
+    .ov-line span:last-child{ font-weight: 600; white-space: nowrap; color: var(--green); }
+
+    .ov-empty{
+      font-size: 12px;
+      color: #7B867D;
+    }
+
+    .overview-row{
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 11px;
+      font-size: 13.5px;
+      color: #435247;
+    }
+
+    .overview-row span:last-child{ text-align: right; font-weight: 700; color: var(--green); }
+
+    .overview-row .muted{
+      max-width: 175px;
+      color: #67746A;
+      font-size: 11.5px;
+      font-weight: 400;
+      line-height: 1.45;
+    }
+
+    .overview-total{
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(33, 58, 39, .1);
+      align-items: flex-end;
+      margin-bottom: 0;
+    }
+
+    .overview-total > span:first-child{
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--green);
+      padding-bottom: 4px;
+    }
+
+    .ov-total-wrap{ text-align: right; }
+    .ov-total-wrap strong{
+      display: block;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--green);
+    }
+    .ov-total-wrap small{
+      display: block;
+      margin-top: 2px;
+      color: #67746A;
+      font-size: 11px;
+      font-weight: 400;
+    }
+
+    .overview-disclaimer{
+      margin-top: 16px;
+      color: #67746A;
+      font-size: 11.5px;
+      line-height: 1.6;
+    }
+
+    .checkout-actions{ margin-top: 18px; }
+    .checkout-actions .main-button{
+      width: 100%;
+      min-height: 48px;
+      font-size: 14px;
+      border-radius: 12px;
+    }
+
+    .actions-hint{
+      margin-top: 10px;
+      text-align: center;
+      color: #67746A;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .add-more{
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(33, 58, 39, .08);
+      text-align: center;
+    }
+
+    .add-more .secondary-button{
+      width: 100%;
+      min-height: 44px;
+      border-radius: 12px;
+      border-color: var(--sage);
+      background: #fff;
+      font-size: 13.5px;
+    }
+
+    .add-more-link{
+      display: inline-block;
+      margin-top: 10px;
+      color: #526055;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+
+    /* =====================================================================
+       11. FOOTER (same as index.html)
+    ===================================================================== */
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    
+    
+
+    
+
+
+    /* =====================================================================
+       12. RESPONSIVE
+    ===================================================================== */
+
+    @media (max-width: 1040px){
+      .checkout-container{ width: calc(100% - 36px); }
+      .checkout-layout{ grid-template-columns: 1fr; }
+      .overview-sidebar{ position: static; }
+    }
+
+    @media (max-width: 768px){
+      .checkout-jump-bar{ grid-template-columns: 1fr; }
+      .form-grid,
+      .option-grid{ grid-template-columns: 1fr; gap: 16px; }
+      .cart-item{
+        grid-template-columns: 74px minmax(0, 1fr) auto;
+        gap: 12px 14px;
+        padding: 16px 20px;
+      }
+      .qty{
+        grid-column: 1 / 3;
+        justify-self: start;
+      }
+      .item-total{
+        grid-column: 3;
+        grid-row: 2;
+        text-align: right;
+      }
+      .remove-icon-btn{
+        grid-column: 3;
+        grid-row: 1;
+        justify-self: end;
+      }
+    }
+
+    @media (max-width: 600px){
+      .checkout-container{ width: calc(100% - 28px); }
+      .checkout-page{ padding: 28px 0 60px; }
+      .checkout-stepper{ gap: 8px; font-size: 11.5px; }
+      .stepper-line{ width: 18px; }
+      .card-head,
+      .delivery-block,
+      .destination,
+      .card-footer-pay,
+      .donation-nudge-bar,
+      .card-subtotal-bar{
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+      .card-footer-pay,
+      .donation-nudge-bar,
+      .card-subtotal-bar{
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .card-footer-pay .secondary-button,
+      .nudge-btn{ width: 100%; justify-content: center; }
+      .subtotal-right{ text-align: left; }
+    }
+
+    /* =====================================================================
+       13. REDUCED MOTION
+    ===================================================================== */
+
+    @media (prefers-reduced-motion: reduce){
+      *, *::before, *::after{
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+  <link rel="icon" type="image/png" href="assets/images/Wafra-Favicon.png">
+  <link rel="apple-touch-icon" href="assets/images/Wafra-Favicon.png">
+  <!-- Keep the checkout shell hidden until Supabase confirms a signed-in user. -->
+  <style>html.auth-pending body{ visibility: hidden !important; }</style>
+  <link rel="stylesheet" href="assets/css/site-chrome.css">
+</head>
+
+<body>
+<div id="site-header"></div>
+<script src="assets/js/site-chrome.js" defer></script>
+
+  <!-- ===================================================================
+       1. NAVBAR (same as index.html)
+  =================================================================== -->
+  
+
+  <main>
+
+    <!-- =================================================================
+         2. CHECKOUT CONTENT
+    ================================================================= -->
+    <section class="checkout-page">
+      <div class="checkout-container">
+
+        <!-- Stepper + Page title -->
+        <div class="checkout-head">
+          <div class="checkout-stepper" aria-label="Checkout progress">
+            <span class="stepper-step active"><span class="stepper-num">1</span>Review order</span>
+            <span class="stepper-line" aria-hidden="true"></span>
+            <span class="stepper-step"><span class="stepper-num">2</span>Payment</span>
+            <span class="stepper-line" aria-hidden="true"></span>
+            <span class="stepper-step"><span class="stepper-num">3</span>Confirmation</span>
+          </div>
+          <h1 class="section-title">Your Checkout</h1>
+          <p>Review your selected meals, complete your order, and choose how you’d like to make a difference.</p>
+          <p class="demo-payment-note" role="note"><strong>Demo payment, no real money.</strong> This is a graduation project; no payment gateway is connected.</p>
+        </div>
+
+        <!-- Quick Jump Bar -->
+        <div class="checkout-jump-bar">
+          <a href="#personal-section" class="jump-card">
+            <div class="jump-left">
+              <div class="jump-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+              </div>
+              <div>
+                <span class="jump-title">Order for Myself</span>
+                <span class="jump-meta" id="jump-personal-meta">0 items · EGP 0</span>
+              </div>
+            </div>
+          </a>
+
+          <a href="#donation-section" class="jump-card is-dark">
+            <div class="jump-left">
+              <div class="jump-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+              </div>
+              <div>
+                <span class="jump-title">Donate Meals</span>
+                <span class="jump-meta" id="jump-donation-meta">0 items · EGP 0</span>
+              </div>
+            </div>
+            <span class="jump-pill-btn">Jump to donation <span aria-hidden="true">↓</span></span>
+          </a>
+        </div>
+
+        <div class="checkout-layout">
+
+          <!-- ===========================================================
+               LEFT COLUMN: ORDER FOR MYSELF + DONATE MEALS CARDS
+          =========================================================== -->
+          <div class="checkout-main-col">
+
+            <!-- CARD A: ORDER FOR MYSELF -->
+            <section class="checkout-card" id="personal-section">
+
+              <div class="card-head">
+                <div class="card-head-left">
+                  <div class="section-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                      <path d="M3 6h18"></path>
+                      <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                  </div>
+                  <div>
+                    <h2>Order for Myself</h2>
+                    <p>Review the meals you’ve selected to enjoy.</p>
+                  </div>
+                </div>
+                <span class="section-count-pill" id="personal-badge">0 items</span>
+              </div>
+
+              <div class="cart-items-wrap" id="personal-list"></div>
+
+              <div class="card-subtotal-bar">
+                <div class="subtotal-metrics">
+                  <span>Personal-order items <strong id="personal-items">0</strong></span>
+                  <span>Total quantity <strong id="personal-qty">0</strong></span>
+                </div>
+                <div class="subtotal-right">
+                  <small>Personal Order Subtotal</small>
+                  <strong id="personal-subtotal">EGP 0</strong>
+                </div>
+              </div>
+
+              <div class="delivery-block">
+                <div class="delivery-head">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M1 3h15v13H1z"></path>
+                    <path d="M16 8h4l3 3v5h-7z"></path>
+                    <circle cx="5.5" cy="18.5" r="2"></circle>
+                    <circle cx="18.5" cy="18.5" r="2"></circle>
+                  </svg>
+                  Delivery Information
+                </div>
+
+                <div class="form-grid">
+                  <div class="field">
+                    <label>Saved Delivery Address</label>
+                    <div class="address-box">
+                      <span aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 4l9 6"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span>
+                      <div>
+                        <b id="address-label">Home</b>
+                        <span id="address-text">12 Example Street, Building 12, Floor 3, Apartment 8, Nasr City, Cairo</span>
+                      </div>
+                    </div>
+                    <a href="account.html#addresses" class="change-address">Change Address</a>
+                  </div>
+
+                  <div class="field">
+                    <label for="delivery-notes">Delivery Instructions <em>Optional</em></label>
+                    <textarea id="delivery-notes" placeholder="Add a note for the delivery, e.g. building or floor details"></textarea>
+                  </div>
+                </div>
+
+                <p class="info-note">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+                  Delivery fees will be calculated according to the applicable delivery rules.
+                </p>
+              </div>
+
+              <div class="card-footer-pay">
+                <p class="actions-hint" id="pay-personal-hint">Pay for your personal order.</p>
+                <button type="button" class="secondary-button compact" id="pay-personal-btn">Proceed to Payment <span aria-hidden="true">→</span></button>
+              </div>
+
+              <div class="donation-nudge-bar" id="donation-nudge-bar" hidden>
+                <div class="nudge-text">
+                  <strong>You also have meals to donate</strong>
+                  <span id="donation-nudge-meta">0 donation items · EGP 0 are waiting below</span>
+                </div>
+                <a href="#donation-section" class="nudge-btn">Review donation <span aria-hidden="true">↓</span></a>
+              </div>
+
+            </section>
+
+
+            <!-- CARD B: DONATE MEALS -->
+            <section class="checkout-card" id="donation-section">
+
+              <div class="card-head">
+                <div class="card-head-left">
+                  <div class="section-icon" aria-hidden="true">
+                    <svg class="heart-svg" viewBox="0 0 24 24">
+                      <path class="heart-outline" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <h2>Donate Meals</h2>
+                    <p>Review the meals you’ve chosen to donate and decide how you’d like Wafra to help deliver your contribution to those in need.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="cart-items-wrap" id="donation-list"></div>
+
+              <div class="card-subtotal-bar">
+                <div class="subtotal-metrics">
+                  <span>Donated meal items <strong id="donation-items">0</strong></span>
+                  <span>Total meals being donated <strong id="donation-qty">0</strong></span>
+                </div>
+                <div class="subtotal-right">
+                  <small>Donation Subtotal</small>
+                  <strong id="donation-subtotal">EGP 0</strong>
+                </div>
+              </div>
+
+              <div class="destination" id="donation-destination">
+                <h3>Where Would You Like Your Donation to Go?</h3>
+                <p>Choose a verified charity you’d like to support, or use Wafra’s recommended charity for the business’s area.</p>
+
+                <div class="option-grid" role="radiogroup" aria-label="Donation destination">
+
+                  <button type="button" class="option-card" role="radio" aria-checked="false" data-option="own">
+                    <span class="radio-dot"></span>
+                    <div>
+                      <b>I’ll Choose a Charity <em class="option-lock-tag" hidden>Locked</em></b>
+                      <span>Select the charitable organization you’d like your donated meals to support.</span>
+                    </div>
+                  </button>
+
+                  <button type="button" class="option-card selected" id="wafra-rec-card" role="radio" aria-checked="true" data-option="wafra">
+                    <span class="radio-dot"></span>
+                    <div>
+                      <b id="wafra-rec-title">Recommended by Wafra <em class="option-lock-tag" hidden>Locked</em></b>
+                      <span id="wafra-rec-sub">Send your donated meals to Wafra’s recommended charity for the area.</span>
+                    </div>
+                  </button>
+
+                </div>
+
+                <!-- Charity dropdown (populated live from verified Supabase charities) -->
+                <div class="charity-field" id="charity-field" hidden>
+                  <span class="charity-label" id="charity-label">Choose a Charity <span>*</span></span>
+
+                  <div class="charity-select" id="charity-select">
+                    <button type="button" class="charity-trigger" id="charity-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="charity-label charity-current">
+                      <span class="charity-current placeholder" id="charity-current">Select a charity</span>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+                    </button>
+                    <ul class="charity-list" id="charity-list" role="listbox" aria-labelledby="charity-label" hidden></ul>
+                  </div>
+                </div>
+
+                <div class="option-status" id="option-status">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  <span id="option-status-text">Checking Wafra’s recommended charity for your donation area…</span>
+                </div>
+              </div>
+
+              <div class="card-footer-pay">
+                <p class="actions-hint" id="pay-donation-hint">Pay for your donated meals.</p>
+                <button type="button" class="secondary-button compact" id="pay-donation-btn">Proceed to Payment <span aria-hidden="true">→</span></button>
+              </div>
+
+            </section>
+
+          </div><!-- /.checkout-main-col -->
+
+
+          <!-- ===========================================================
+               RIGHT STICKY SIDEBAR: ORDER OVERVIEW
+          =========================================================== -->
+          <aside class="overview-sidebar">
+            <div class="overview-card">
+              <h2>Order Overview</h2>
+
+              <div class="ov-group">
+                <p class="ov-group-title">ORDER FOR MYSELF</p>
+                <div id="ov-personal-lines"></div>
+              </div>
+
+              <div class="ov-group">
+                <p class="ov-group-title">DONATED MEALS</p>
+                <div id="ov-donation-lines"></div>
+              </div>
+
+              <div class="overview-row"><span>Personal Order Subtotal</span><span id="ov-personal">EGP 0</span></div>
+              <div class="overview-row"><span>Donation Subtotal</span><span id="ov-donation">EGP 0</span></div>
+              <div class="overview-row"><span>Delivery Fee</span><span class="muted">Calculated according to the applicable delivery rules.</span></div>
+
+              <div class="overview-row overview-total">
+                <span>Combined Total</span>
+                <div class="ov-total-wrap">
+                  <strong id="ov-total">EGP 0</strong>
+                  <small id="ov-total-sub">+ applicable charges</small>
+                </div>
+              </div>
+
+              <p class="overview-disclaimer">
+                Donated meals are food items purchased for donation. They are not a monetary donation to Wafra.
+              </p>
+
+              <div class="checkout-actions">
+                <a href="payment.html" class="main-button" id="pay-button">Proceed to Payment <span aria-hidden="true">→</span></a>
+                <p class="actions-hint" id="pay-overview-hint">Review your selections before completing your payment.</p>
+              </div>
+
+              <div class="add-more">
+                <a href="explore-meals.html" class="secondary-button">+ Add More Items</a>
+                <a href="donation.html" class="add-more-link">Or add more donation meals</a>
+              </div>
+            </div>
+          </aside>
+
+        </div><!-- /.checkout-layout -->
+
+      </div>
+    </section>
+
+  </main>
+
+
+  <!-- ===================================================================
+       4. FOOTER (same as index.html)
+  =================================================================== -->
+  
+
+  <!-- ===================================================================
+       5. JAVASCRIPT
+       1) Mobile menu   2) Search   3) Cart (items, quantity, totals)
+       4) Donation destination
+  =================================================================== -->
+  <!-- Checkout requires a signed-in account. -->
+  <script src="assets/js/supabase-client.js"></script>
+  <script src="assets/js/supabase-order-flow.js"></script>
+  <script>
+    (function () {
+      var next = window.location.pathname + window.location.search;
+      var loginUrl = "login.html?next=" + encodeURIComponent(next);
+
+      function deny() {
+        window.location.replace(loginUrl);
+      }
+
+      if (!window.sb) {
+        deny();
+        return;
+      }
+
+      window.sb.auth.getUser().then(function (result) {
+        if (!result || !result.data || !result.data.user) {
+          deny();
+          return;
+        }
+        document.documentElement.classList.remove("auth-pending");
+        if (window.getWafraUserProfile) {
+          window.getWafraUserProfile().then(function (userProf) {
+            if (!userProf) return;
+            var rawName = String(userProf.name || "").trim() || (userProf.email ? userProf.email.split("@")[0] : "Wafra User");
+            var parts = rawName.split(/\s+/);
+            var prev = {};
+            try { prev = JSON.parse(localStorage.getItem("wafra_profile")) || {}; } catch (e) {}
+            var prevEmail = String(prev.email || "").toLowerCase();
+            var nextEmail = String(userProf.email || prev.email || "");
+            var emailChanged = !!(nextEmail && prevEmail && prevEmail !== nextEmail.toLowerCase());
+            var updated = Object.assign({}, prev, {
+              firstName: parts[0] || "Wafra",
+              lastName: parts.slice(1).join(" "),
+              email: nextEmail,
+              phone: userProf.phone || prev.phone || "",
+              memberSince: userProf.created_at || prev.memberSince || new Date().toISOString()
+            });
+            try { localStorage.setItem("wafra_profile", JSON.stringify(updated)); } catch (e) {}
+            try {
+              var addrs = JSON.parse(localStorage.getItem("wafra_addresses"));
+              if (Array.isArray(addrs) && addrs.length) {
+                var changed = false;
+                addrs = addrs.map(function (a) {
+                  var fn = String(a.fullName || "").trim();
+                  if (emailChanged || !fn || /^sarah?\s+ahmed$/i.test(fn) || fn === "User" || fn === "Wafra User") {
+                    a = Object.assign({}, a, { fullName: rawName });
+                    if (userProf.phone) a.phone = userProf.phone;
+                    changed = true;
+                  }
+                  return a;
+                });
+                if (changed) localStorage.setItem("wafra_addresses", JSON.stringify(addrs));
+              }
+            } catch (e) {}
+          }).catch(function () {});
+        }
+      }).catch(deny);
+
+      window.sb.auth.onAuthStateChange(function (event, session) {
+        if (event === "SIGNED_OUT" || !session) deny();
+      });
+    })();
+  </script>
+
+  <script>
+
+    
+
+
+    
+
+
+    /* -----------------------------------------------------------------
+       3. CART (items, quantity, totals)
+       The meals come from explore-meals.html / donation.html:
+         localStorage "wafra_cart"             = the shared cart
+         localStorage "wafra_checkout"         = the items sent to checkout
+         localStorage "wafra_checkout_source"  = "cart" (whole cart) or "direct" ("Donate now")
+       Each item: { id, name, from, price, img, qty, mode: "buy" | "donate", details, unit }
+    ----------------------------------------------------------------- */
+
+    function readList(key) {
+      try { const v = JSON.parse(localStorage.getItem(key)); return Array.isArray(v) ? v : null; }
+      catch (e) { return null; }
+    }
+
+    let checkoutSource = "cart";
+    try { checkoutSource = localStorage.getItem("wafra_checkout_source") === "direct" ? "direct" : "cart"; } catch (e) {}
+
+    const startList = (checkoutSource === "direct" ? readList("wafra_checkout") : readList("wafra_cart")) || readList("wafra_checkout") || [];
+
+    const cart = {
+      personal: startList.filter(function (i) { return i.mode !== "donate"; }),
+      donation: startList.filter(function (i) { return i.mode === "donate"; })
+    };
+
+    // Keeps the meals pages + payment pages in sync with any change made here
+    function saveCart() {
+      const list = cart.personal.concat(cart.donation);
+      try {
+        localStorage.setItem("wafra_checkout", JSON.stringify(list));
+        localStorage.setItem("wafra_checkout_order", JSON.stringify(cart.personal));
+        localStorage.setItem("wafra_checkout_donation", JSON.stringify(cart.donation));
+        if (checkoutSource === "cart") localStorage.setItem("wafra_cart", JSON.stringify(list));
+      } catch (e) {}
+      window.dispatchEvent(new Event("wafra:cart-changed"));
+    }
+
+    // Shown automatically if a meal picture is missing (no broken-image text)
+    const PLACEHOLDER = "data:image/svg+xml;utf8," + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="#DCE1D4"/>' +
+      '<g fill="none" stroke="#7D8866" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M28 24v14a4 4 0 0 0 4 4v14M36 24v14M44 24v14"/><path d="M54 24c-4 4-4 14 0 18v14"/></g></svg>'
+    );
+
+    // Safe text for HTML
+    function esc(text) {
+      return String(text).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+
+    // "EGP 1,200"
+    function money(number) {
+      return "EGP " + number.toLocaleString("en-US");
+    }
+
+    // Builds the HTML of one cart item
+    function itemHTML(type, item, index) {
+
+      const isDonation = type === "donation";
+      const isUnavailable = Boolean(item.unavailable);
+
+      return (
+        '<article class="cart-item' + (isDonation ? ' is-donation' : '') + (isUnavailable ? ' is-unavailable' : '') + '">' +
+          '<img src="' + esc(item.img || PLACEHOLDER) + '" alt="' + esc(item.name) + '" onerror="this.onerror=null;this.src=PLACEHOLDER" loading="lazy">' +
+
+          '<div>' +
+            (isDonation ? '<span class="item-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>DONATION</span>' : '') +
+            (isUnavailable ? '<span class="item-badge is-unavailable">UNAVAILABLE</span>' : '') +
+            '<h3 class="item-name">' + esc(item.name) + '</h3>' +
+            '<p class="item-meta">' + esc(item.from || "") + '</p>' +
+            (item.details ? '<p class="item-meta">' + esc(item.details) + '</p>' : '') +
+            '<p class="item-meta">' + (item.unit === "box" ? "Price per box" : "Unit price") + ': <strong>' + money(item.price) + '</strong></p>' +
+            (isUnavailable ? '<p class="item-unavail-note">This business is not taking orders right now or this meal is unavailable. Please remove it to continue.</p>' : '') +
+          '</div>' +
+
+          '<div class="qty">' +
+            '<button type="button" data-type="' + type + '" data-index="' + index + '" data-action="minus" aria-label="Decrease quantity">−</button>' +
+            '<span class="qty-value">' + item.qty + '</span>' +
+            '<button type="button" data-type="' + type + '" data-index="' + index + '" data-action="plus" aria-label="Increase quantity">+</button>' +
+          '</div>' +
+
+          '<div class="item-total">' +
+            '<small>Item subtotal</small>' +
+            '<strong>' + money(item.price * item.qty) + '</strong>' +
+            '<small>' + money(item.price) + ' × ' + item.qty + '</small>' +
+          '</div>' +
+
+          '<button type="button" class="remove-icon-btn" data-type="' + type + '" data-index="' + index + '" data-action="remove" aria-label="Remove item">' +
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>' +
+          '</button>' +
+        '</article>'
+      );
+    }
+
+    // Builds compact line items for the Order Overview sidebar
+    function renderOverviewLines(list, emptyLabel) {
+      if (!list.length) return '<p class="ov-empty">' + emptyLabel + '</p>';
+      return list.map(function (item) {
+        return '<div class="ov-line"><span>' + esc(item.name) + ' × ' + item.qty + '</span><span>' + money(item.price * item.qty) + '</span></div>';
+      }).join("");
+    }
+
+    // Draws one list (personal or donation) and returns its subtotal
+    function renderList(type, listId, itemsId, qtyId, subtotalId, emptyText) {
+
+      const list = cart[type];
+      const box  = document.getElementById(listId);
+
+      box.innerHTML = list.length
+        ? list.map(function (item, i) { return itemHTML(type, item, i); }).join("")
+        : '<p class="empty-note">' + emptyText + '</p>';
+
+      let quantity = 0;
+      let subtotal = 0;
+
+      list.forEach(function (item) {
+        quantity += item.qty;
+        subtotal += item.qty * item.price;
+      });
+
+      document.getElementById(itemsId).textContent    = list.length;
+      document.getElementById(qtyId).textContent      = quantity;
+      document.getElementById(subtotalId).textContent = money(subtotal);
+
+      return subtotal;
+    }
+
+    var syncCheckoutControls = function () {};
+
+    // Redraws everything
+    function render() {
+
+      const personal = renderList("personal", "personal-list", "personal-items", "personal-qty", "personal-subtotal", "You haven’t selected any meals for yourself.");
+      const donation = renderList("donation", "donation-list", "donation-items", "donation-qty", "donation-subtotal", "You haven’t selected any meals to donate.");
+
+      const pCount = cart.personal.length;
+      const dCount = cart.donation.length;
+
+      const badge = document.getElementById("personal-badge");
+      if (badge) badge.textContent = pCount + (pCount === 1 ? " item" : " items");
+
+      const jumpPersonal = document.getElementById("jump-personal-meta");
+      if (jumpPersonal) jumpPersonal.textContent = pCount + (pCount === 1 ? " item" : " items") + " · " + money(personal);
+
+      const jumpDonation = document.getElementById("jump-donation-meta");
+      if (jumpDonation) jumpDonation.textContent = dCount + (dCount === 1 ? " item" : " items") + " · " + money(donation);
+
+      const nudgeBar  = document.getElementById("donation-nudge-bar");
+      const nudgeMeta = document.getElementById("donation-nudge-meta");
+      if (nudgeBar) nudgeBar.hidden = (dCount === 0);
+      if (nudgeMeta) nudgeMeta.textContent = dCount + (dCount === 1 ? " donation item · " : " donation items · ") + money(donation) + " are waiting below";
+
+      const ovPersonalLines = document.getElementById("ov-personal-lines");
+      const ovDonationLines = document.getElementById("ov-donation-lines");
+      if (ovPersonalLines) ovPersonalLines.innerHTML = renderOverviewLines(cart.personal, "No personal meals selected.");
+      if (ovDonationLines) ovDonationLines.innerHTML = renderOverviewLines(cart.donation, "No donation meals selected.");
+
+      document.getElementById("ov-personal").textContent = money(personal);
+      document.getElementById("ov-donation").textContent = money(donation);
+      document.getElementById("ov-total").textContent    = money(personal + donation);
+
+      // Save the cart so the meals pages + payment pages see the same items
+      saveCart();
+      syncCheckoutControls();
+    }
+
+    // One click listener for every + / − / Remove button
+    document.addEventListener("click", function (event) {
+
+      const button = event.target.closest("[data-action]");
+      if (!button) return;
+
+      const list  = cart[button.dataset.type];
+      const index = Number(button.dataset.index);
+      const act   = button.dataset.action;
+
+      if (act === "plus") list[index].qty = Math.min(100, list[index].qty + 1);
+
+      if (act === "minus") {
+        if (list[index].qty > 1) list[index].qty -= 1;
+        else list.splice(index, 1);          // going below 1 removes the item
+      }
+
+      if (act === "remove") list.splice(index, 1);
+
+      render();
+    });
+
+    render();
+
+
+    /* -----------------------------------------------------------------
+       4. DONATION DESTINATION (choose a charity / recommended by Wafra)
+    ----------------------------------------------------------------- */
+
+    const BRAND_META = [
+      { match: /food\s*bank|بنك\s*الطعام/i, arabic: "بنك الطعام المصري", logo: "assets/images/logobankeltaam.webp" },
+      { match: /misr\s*el\s*kheir|مصر\s*الخير/i, arabic: "مؤسسة مصر الخير", logo: "assets/images/logomasrelkherir.webp" },
+      { match: /resala|رسالة/i, arabic: "جمعية رسالة", logo: "assets/images/logoresala.webp" },
+      { match: /orman|الأورمان/i, arabic: "جمعية الأورمان", logo: "assets/images/logo-elorman.webp" },
+      { match: /red\s*crescent|الهلال/i, arabic: "الهلال الأحمر المصري", logo: "assets/images/logo-elhelal.webp" },
+      { match: /life\s*makers|صناع\s*الحياة/i, arabic: "صناع الحياة", logo: "assets/images/logolifemakers.webp" },
+      { match: /ahl\s*masr|أهل\s*مصر/i, arabic: "مؤسسة أهل مصر", logo: "assets/images/logoahlmasr.webp" }
+    ];
+
+    function brandMetaFor(name, city) {
+      const hit = BRAND_META.find(function (b) { return b.match.test(String(name || "")); });
+      return {
+        arabic: hit ? hit.arabic : (city || "Verified Wafra Charity"),
+        logo: hit ? hit.logo : ""
+      };
+    }
+
+    function normalizeLocation(value) {
+      return String(value == null ? "" : value)
+        .replace(/^\s*Egypt\s*[–—-]\s*/i, "")
+        .trim()
+        .toLowerCase();
+    }
+
+    let charities = [];
+    let recommendedCharities = [];
+    let charityDataLoaded = false;
+
+    (function () {
+
+      const cards    = document.querySelectorAll(".option-card");
+      const recCard  = document.getElementById("wafra-rec-card");
+      const recTitle = document.getElementById("wafra-rec-title");
+      const recSub   = document.getElementById("wafra-rec-sub");
+      const destBox  = document.getElementById("donation-destination");
+      const lockTags = document.querySelectorAll(".option-lock-tag");
+      const statusEl   = document.getElementById("option-status");
+      const statusText = document.getElementById("option-status-text") || statusEl;
+      const setStatus  = function (msg) { statusText.textContent = msg; };
+      const field    = document.getElementById("charity-field");
+      const select   = document.getElementById("charity-select");
+      const trigger  = document.getElementById("charity-trigger");
+      const current  = document.getElementById("charity-current");
+      const list     = document.getElementById("charity-list");
+      const payButton = document.getElementById("pay-button");
+      const payOverviewHint = document.getElementById("pay-overview-hint");
+      const payPersonalBtn  = document.getElementById("pay-personal-btn");
+      const payPersonalHint = document.getElementById("pay-personal-hint");
+      const payDonationBtn  = document.getElementById("pay-donation-btn");
+      const payDonationHint = document.getElementById("pay-donation-hint");
+
+      function hasUnavailable(items) {
+        return Array.isArray(items) && items.some(function (it) { return Boolean(it && it.unavailable); });
+      }
+
+      let mode = "wafra";      // "wafra" (Recommended by Wafra) or "own"
+      let chosen = null;       // selected charity object for "own"
+      let recommended = null;  // matched recommended charity object for "wafra"
+
+      // Small house icon (fallback when a logo file is missing)
+      const houseIcon =
+        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"></path><path d="M5 10v10h14V10"></path><path d="M10 20v-6h4v6"></path></svg>';
+
+      function logoHTML(charity) {
+        return '<span class="charity-logo">' + houseIcon +
+               (charity && charity.logo ? '<img src="' + esc(charity.logo) + '" alt="" onerror="this.remove()" loading="lazy">' : '') +
+               '</span>';
+      }
+
+      function nameHTML(charity) {
+        return '<span><span class="charity-name">' + esc(charity.name) + '</span>' +
+               '<span class="charity-arabic">' + esc(charity.arabic || charity.city || "") + '</span></span>';
+      }
+
+      function setCardSelected(targetMode) {
+        mode = targetMode;
+        cards.forEach(function (c) {
+          const on = c.dataset.option === targetMode;
+          c.classList.toggle("selected", on);
+          c.setAttribute("aria-checked", String(on));
+        });
+      }
+
+      function buildCharityDropdown() {
+        if (!charities.length) {
+          list.innerHTML = '<li role="presentation" style="padding:14px 16px;color:#526055;font-size:13px;">' +
+            (charityDataLoaded ? "No verified charities available yet." : "Loading verified charities…") + '</li>';
+          return;
+        }
+        list.innerHTML = charities.map(function (c) {
+          const isSel = chosen && String(chosen.id) === String(c.id);
+          return '<li role="presentation"><button type="button" class="charity-option' + (isSel ? ' selected' : '') + '" role="option" aria-selected="' + isSel + '" data-id="' + esc(c.id) + '">' +
+                   logoHTML(c) + nameHTML(c) +
+                   '<span class="charity-check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"></path></svg></span>' +
+                 '</button></li>';
+        }).join("");
+      }
+
+      function resolveRecommendation() {
+        if (!cart.donation.length || !charityDataLoaded) {
+          return { charity: null, area: "", mixed: false };
+        }
+        const citySet = {};
+        const displayByNorm = {};
+        cart.donation.forEach(function (item) {
+          const fromText = String(item.from || "");
+          const rawCity = item.city || (fromText.indexOf(" · ") !== -1 ? fromText.split(" · ").slice(1).join(" · ") : "");
+          const norm = normalizeLocation(rawCity);
+          if (norm) {
+            citySet[norm] = true;
+            if (!displayByNorm[norm]) displayByNorm[norm] = rawCity.trim();
+          }
+        });
+
+        let norms = Object.keys(citySet);
+        if (!norms.length) {
+          try {
+            const addrList = JSON.parse(localStorage.getItem("wafra_addresses"));
+            if (Array.isArray(addrList) && addrList.length) {
+              const def = addrList.find(function (x) { return x.isDefault; }) || addrList[0];
+              const fallbackCity = (def && (def.governorate || def.city || def.country)) || "";
+              const fn = normalizeLocation(fallbackCity);
+              if (fn) {
+                norms = [fn];
+                displayByNorm[fn] = fallbackCity;
+              }
+            }
+          } catch (e) {}
+        }
+
+        if (!norms.length) return { charity: null, area: "", mixed: false };
+
+        const matchedRows = norms.map(function (n) {
+          return recommendedCharities.find(function (rc) {
+            return normalizeLocation(rc.location || rc.location_key) === n;
+          }) || null;
+        });
+
+        const first = matchedRows[0];
+        const allSame = !!first && matchedRows.every(function (r) {
+          return r && String(r.charity_id) === String(first.charity_id);
+        });
+
+        if (norms.length > 1 && !allSame) {
+          return { charity: null, area: "", mixed: true };
+        }
+        if (!first) {
+          return { charity: null, area: displayByNorm[norms[0]] || norms[0], mixed: false };
+        }
+        const meta = brandMetaFor(first.charity_name, first.charity_city || first.location);
+        return {
+          charity: {
+            id: String(first.charity_id),
+            name: first.charity_name,
+            city: first.charity_city || first.location,
+            arabic: meta.arabic,
+            logo: meta.logo
+          },
+          area: first.location || displayByNorm[norms[0]] || "",
+          mixed: false
+        };
+      }
+
+      function openList() {
+        list.hidden = false;
+        select.classList.add("open");
+        trigger.setAttribute("aria-expanded", "true");
+      }
+
+      function closeList() {
+        list.hidden = true;
+        select.classList.remove("open");
+        trigger.setAttribute("aria-expanded", "false");
+      }
+
+      // Updates the message under the options + saves the choice for the payment page
+      function updateStatus() {
+        const activeCharity = mode === "own" ? chosen : recommended;
+
+        if (mode === "wafra") {
+          if (recommended) {
+            setStatus("Wafra recommends " + recommended.name + " (" + (recommended.city || "your area") + "). You can change this before continuing.");
+          } else if (!charityDataLoaded) {
+            setStatus("Checking Wafra’s recommended charity for your donation area…");
+          } else {
+            setStatus("Please choose a verified charity from the list above.");
+          }
+        } else if (chosen) {
+          setStatus("Your donated meals will support " + chosen.name + ". You can change this before continuing.");
+        } else {
+          setStatus("Please choose the charity you’d like to support.");
+        }
+
+        try {
+          sessionStorage.setItem("wafraDonationChoice", JSON.stringify({ mode: mode, charity: activeCharity || null }));
+        } catch (e) {}
+      }
+
+      // "I'll Choose a Charity" / "Recommended by Wafra"
+      cards.forEach(function (card) {
+        card.addEventListener("click", function () {
+          if (cart.donation.length === 0 || card.disabled) return;
+
+          setCardSelected(card.dataset.option);
+          field.hidden = (mode !== "own");
+          select.classList.remove("error");
+
+          if (mode === "own" && !chosen) openList(); else closeList();
+
+          updateStatus();
+        });
+      });
+
+      // Open / close the dropdown
+      trigger.addEventListener("click", function () {
+        if (cart.donation.length === 0) return;
+        list.hidden ? openList() : closeList();
+      });
+
+      // Pick a charity
+      list.addEventListener("click", function (event) {
+
+        const option = event.target.closest(".charity-option");
+        if (!option) return;
+
+        chosen = charities.find(function (c) { return String(c.id) === String(option.dataset.id); }) || null;
+        if (!chosen) return;
+
+        list.querySelectorAll(".charity-option").forEach(function (o) {
+          const on = o === option;
+          o.classList.toggle("selected", on);
+          o.setAttribute("aria-selected", on);
+        });
+
+        current.classList.remove("placeholder");
+        current.innerHTML = logoHTML(chosen) + nameHTML(chosen);
+
+        select.classList.remove("error");
+        closeList();
+        updateStatus();
+      });
+
+      // Click outside / Esc closes the dropdown
+      document.addEventListener("click", function (event) {
+        // (clicks on the option cards / pay button open the list themselves)
+        if (select.contains(event.target) || event.target.closest(".option-card, #pay-button, #pay-donation-btn")) return;
+        closeList();
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") closeList();
+      });
+
+      // Bring back a charity chosen earlier in this session
+      let savedOwnId = null;
+      try {
+        const saved = JSON.parse(sessionStorage.getItem("wafraDonationChoice"));
+        if (saved && saved.mode === "own") {
+          mode = "own";
+          setCardSelected("own");
+          savedOwnId = saved.charity ? String(saved.charity.id || saved.charity) : null;
+        }
+      } catch (e) {}
+
+      // Delivery note → saved for the payment page
+      const notes = document.getElementById("delivery-notes");
+      try { notes.value = sessionStorage.getItem("wafraDeliveryNotes") ? JSON.parse(sessionStorage.getItem("wafraDeliveryNotes")) : ""; } catch (e) {}
+      notes.addEventListener("input", function () {
+        try { sessionStorage.setItem("wafraDeliveryNotes", JSON.stringify(notes.value)); } catch (e) {}
+      });
+
+      function goSingleSectionPayment(itemsList, isDonation) {
+        try {
+          localStorage.setItem("wafra_checkout", JSON.stringify(itemsList));
+          localStorage.setItem("wafra_checkout_order", JSON.stringify(isDonation ? [] : itemsList));
+          localStorage.setItem("wafra_checkout_donation", JSON.stringify(isDonation ? itemsList : []));
+          localStorage.setItem("wafra_checkout_source", "direct");
+        } catch (e) {}
+        window.location.href = "payment.html";
+      }
+
+      syncCheckoutControls = function () {
+        const hasPersonal = cart.personal.length > 0;
+        const hasDonation = cart.donation.length > 0;
+        const personalBad = hasUnavailable(cart.personal);
+        const donationBad = hasUnavailable(cart.donation);
+
+        if (payPersonalBtn) payPersonalBtn.disabled = !hasPersonal || personalBad;
+        if (payPersonalHint) {
+          payPersonalHint.textContent = !hasPersonal
+            ? "Add meals to Order for Myself to proceed to payment."
+            : personalBad
+              ? "Remove unavailable items from Order for Myself before proceeding."
+              : "Proceed to pay for your personal order.";
+        }
+
+        if (payDonationBtn) payDonationBtn.disabled = !hasDonation || donationBad;
+        if (payDonationHint) {
+          payDonationHint.textContent = !hasDonation
+            ? "Add donation meals to proceed to payment."
+            : donationBad
+              ? "Remove unavailable items from Donate Meals before proceeding."
+              : "Proceed to pay for your donated meals.";
+        }
+
+        if (payOverviewHint) {
+          if (personalBad || donationBad) {
+            payOverviewHint.textContent = "Remove unavailable items before proceeding to payment.";
+            payOverviewHint.style.color = "#B42318";
+          } else {
+            payOverviewHint.textContent = "Review your selections before completing your payment.";
+            payOverviewHint.style.color = "";
+          }
+        }
+
+        if (destBox) destBox.classList.toggle("is-locked", !hasDonation);
+        cards.forEach(function (c) {
+          c.disabled = !hasDonation;
+          c.setAttribute("aria-disabled", String(!hasDonation));
+        });
+        lockTags.forEach(function (t) { t.hidden = hasDonation; });
+
+        if (!hasDonation) {
+          recommended = null;
+          if (recCard) recCard.classList.remove("is-unavailable");
+          if (recTitle) recTitle.innerHTML = 'Recommended by Wafra <em class="option-lock-tag">Locked</em>';
+          if (recSub) recSub.textContent = "Send your donated meals to Wafra’s recommended charity for the area.";
+          field.hidden = true;
+          select.classList.remove("error");
+          closeList();
+          setStatus("Locked — add at least one meal to Donate Meals to choose where your donation goes.");
+          return;
+        }
+
+        const recInfo = resolveRecommendation();
+        recommended = recInfo.charity;
+
+        if (!charityDataLoaded) {
+          if (recCard) recCard.classList.remove("is-unavailable");
+          if (recTitle) recTitle.innerHTML = 'Recommended by Wafra <em class="option-lock-tag" hidden>Locked</em>';
+          if (recSub) recSub.textContent = "Checking Wafra’s recommended charity for your area…";
+        } else if (recommended) {
+          if (recCard) {
+            recCard.disabled = false;
+            recCard.setAttribute("aria-disabled", "false");
+            recCard.classList.remove("is-unavailable");
+          }
+          if (recTitle) recTitle.innerHTML = 'Recommended by Wafra: ' + esc(recommended.name) + ' <em class="option-lock-tag" hidden>Locked</em>';
+          if (recSub) recSub.textContent = "Area match (" + (recommended.city || recInfo.area) + ") — your donated meals will go directly to this charity.";
+        } else {
+          if (recCard) {
+            recCard.disabled = true;
+            recCard.setAttribute("aria-disabled", "true");
+            recCard.classList.add("is-unavailable");
+          }
+          if (recTitle) recTitle.innerHTML = 'Recommended by Wafra (unavailable) <em class="option-lock-tag" hidden>Locked</em>';
+          if (recSub) {
+            recSub.textContent = recInfo.mixed
+              ? "Your donated meals are from different areas — please choose a charity below."
+              : "No recommended charity is set for " + (recInfo.area || "this area") + " yet — please choose a charity below.";
+          }
+          if (mode === "wafra") setCardSelected("own");
+        }
+
+        field.hidden = (mode !== "own");
+        updateStatus();
+      };
+
+      function ensureDonationChoiceReady() {
+        if (!cart.donation.length) return true;
+        if (mode === "wafra") {
+          if (!recommended) {
+            setCardSelected("own");
+            field.hidden = false;
+            select.classList.add("error");
+            openList();
+            setStatus("Please choose a charity before proceeding to payment.");
+            field.scrollIntoView({ behavior: "smooth", block: "center" });
+            return false;
+          }
+          return true;
+        }
+        if (!chosen) {
+          select.classList.add("error");
+          openList();
+          setStatus("Please choose a charity before proceeding to payment.");
+          field.scrollIntoView({ behavior: "smooth", block: "center" });
+          return false;
+        }
+        return true;
+      }
+
+      if (payPersonalBtn) {
+        payPersonalBtn.addEventListener("click", function () {
+          if (!cart.personal.length || hasUnavailable(cart.personal)) return;
+          goSingleSectionPayment(cart.personal, false);
+        });
+      }
+
+      if (payDonationBtn) {
+        payDonationBtn.addEventListener("click", function () {
+          if (!cart.donation.length || hasUnavailable(cart.donation)) return;
+          if (!ensureDonationChoiceReady()) return;
+          goSingleSectionPayment(cart.donation, true);
+        });
+      }
+
+      // Can't continue to payment with an empty cart, unavailable items,
+      // or if a charity hasn't been chosen when required
+      payButton.addEventListener("click", function (event) {
+        if (!cart.personal.length && !cart.donation.length) {
+          event.preventDefault();
+          setStatus("Your cart is empty. Add some meals before proceeding to payment.");
+          return;
+        }
+        if (hasUnavailable(cart.personal) || hasUnavailable(cart.donation)) {
+          event.preventDefault();
+          if (payOverviewHint) {
+            payOverviewHint.textContent = "Please remove unavailable items before proceeding to payment.";
+            payOverviewHint.style.color = "#B42318";
+          }
+          const badCard = document.querySelector(".cart-item.is-unavailable");
+          if (badCard) badCard.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+        if (!ensureDonationChoiceReady()) {
+          event.preventDefault();
+          return;
+        }
+        try {
+          localStorage.setItem("wafra_checkout_source", "cart");
+          localStorage.setItem("wafra_checkout", JSON.stringify(cart.personal.concat(cart.donation)));
+          localStorage.setItem("wafra_checkout_order", JSON.stringify(cart.personal));
+          localStorage.setItem("wafra_checkout_donation", JSON.stringify(cart.donation));
+        } catch (e) {}
+      });
+
+      buildCharityDropdown();
+      syncCheckoutControls();
+
+      // Hydrate cart items with live Supabase menu IDs, partner IDs, and prices
+      (async function syncLiveCartWithSupabase() {
+        if (!window.WafraOrderFlow || (!cart.personal.length && !cart.donation.length)) return;
+        try {
+          const [pHyd, dHyd] = await Promise.all([
+            window.WafraOrderFlow.hydrateItems(cart.personal),
+            window.WafraOrderFlow.hydrateItems(cart.donation)
+          ]);
+          cart.personal.splice(0, cart.personal.length, ...pHyd.items);
+          cart.donation.splice(0, cart.donation.length, ...dHyd.items);
+          render();
+        } catch (e) {}
+      })();
+
+      (async function loadLiveCharityData() {
+        if (!window.sb) {
+          charityDataLoaded = true;
+          buildCharityDropdown();
+          syncCheckoutControls();
+          return;
+        }
+        try {
+          const [charRes, recRes] = await Promise.all([
+            window.sb.rpc("wafra_public_charities"),
+            window.sb.rpc("wafra_get_recommended_charities")
+          ]);
+          if (!charRes.error && Array.isArray(charRes.data)) {
+            charities = charRes.data.map(function (row) {
+              const meta = brandMetaFor(row.name, row.city);
+              return {
+                id: String(row.id),
+                name: row.name || "Verified Charity",
+                city: row.city || "",
+                arabic: meta.arabic,
+                logo: meta.logo
+              };
+            });
+          }
+          if (!recRes.error && Array.isArray(recRes.data)) {
+            recommendedCharities = recRes.data;
+          }
+        } catch (e) {}
+        charityDataLoaded = true;
+        if (savedOwnId && !chosen) {
+          chosen = charities.find(function (c) { return String(c.id) === savedOwnId; }) || null;
+          if (chosen) {
+            current.classList.remove("placeholder");
+            current.innerHTML = logoHTML(chosen) + nameHTML(chosen);
+          }
+        }
+        buildCharityDropdown();
+        syncCheckoutControls();
+      })();
+
+    })();
+
+
+    /* -----------------------------------------------------------------
+       5. DEFAULT ADDRESS (from My Account → Saved Addresses)
+    ----------------------------------------------------------------- */
+
+    (function () {
+      let list = null;
+      try { list = JSON.parse(localStorage.getItem("wafra_addresses")); } catch (e) {}
+      if (!Array.isArray(list) || !list.length) return;
+      const a = list.find(function (x) { return x.isDefault; }) || list[0];
+      document.getElementById("address-label").textContent = a.label;
+      const num = function (v, word) { return /^\d+[a-z]?$/i.test(v || "") ? word + " " + v : v; };
+      document.getElementById("address-text").textContent =
+        [a.street, num(a.building, "Building"), num(a.floor, "Floor"), num(a.apartment, "Apartment"), a.area, a.governorate || a.city]
+          .filter(Boolean).join(", ");
+    })();
+
+  </script>
+
+<div id="site-footer"></div>
+</body>
+</html>
