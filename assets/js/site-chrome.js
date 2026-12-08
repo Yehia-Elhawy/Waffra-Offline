@@ -157,7 +157,7 @@
       '  <div class="wfx-col"><h5>Quick links</h5><a href="about.html">About Wafra</a><a href="index.html#how-it-works">How it works</a><a href="explore-meals.html">Explore meals</a><a href="donation.html">Donate</a></div>',
       '  <div class="wfx-col"><h5>For businesses</h5><a href="business_signup.html">Join Wafra</a><a href="business-support.html">Business support</a><a href="faqs.html">FAQs</a><a href="contact.html">Contact us</a></div>',
       '  <div class="wfx-col"><h5>Legal</h5><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms and conditions</a></div>',
-      '  <div class="wfx-col"><h5>Follow Us</h5><a class="wfx-social" href="#" aria-label="Facebook">' + FACEBOOK + "</a></div>",
+      '  <div class="wfx-col"><h5>Follow Us</h5><a class="wfx-social" href="https://www.facebook.com/share/19dZEJnnm1/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" aria-label="Facebook">' + FACEBOOK + "</a></div>",
       "</div>"
     ].join("\n");
   }

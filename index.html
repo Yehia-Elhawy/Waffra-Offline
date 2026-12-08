@@ -1127,12 +1127,14 @@
           <a href="explore-meals.html" class="view-all">View all <span aria-hidden="true">→</span></a>
         </div>
 
-        <div class="chips" id="chips" role="group" aria-label="Filter meals">
+        <div class="chips" id="chips" role="group" aria-label="Filter meals by business type">
           <button type="button" class="chip active" data-filter="all" aria-pressed="true">All</button>
-          <button type="button" class="chip" data-filter="meals" aria-pressed="false">Meals</button>
-          <button type="button" class="chip" data-filter="bakeries" aria-pressed="false">Bakeries</button>
-          <button type="button" class="chip" data-filter="cafes" aria-pressed="false">Cafes</button>
-          <button type="button" class="chip" data-filter="restaurants" aria-pressed="false">Restaurants</button>
+          <button type="button" class="chip" data-filter="restaurant" aria-pressed="false">Restaurants</button>
+          <button type="button" class="chip" data-filter="cafe" aria-pressed="false">Cafes</button>
+          <button type="button" class="chip" data-filter="bakery" aria-pressed="false">Bakeries</button>
+          <button type="button" class="chip" data-filter="supermarket" aria-pressed="false">Supermarkets</button>
+          <button type="button" class="chip" data-filter="hotel" aria-pressed="false">Hotels</button>
+          <button type="button" class="chip" data-filter="catering" aria-pressed="false">Catering</button>
         </div>
 
         <div class="meal-grid" id="meal-grid">
@@ -1511,25 +1513,45 @@
 
     renderCart();
 
-    /* Load live partner meals and wire identical cards + working category chips */
+    /* Load live partner meals and wire identical cards + business-type filter chips */
     var empty = document.getElementById("meal-empty");
     var grid = document.getElementById("meal-grid");
-    var chips = document.querySelectorAll(".chip");
+    var chipsContainer = document.getElementById("chips");
     var activeFilter = "all";
     var allHomeCards = [];
+
+    function normalizeBusinessType(value) {
+      var clean = String(value || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[éèêë]/g, "e")
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+      if (!clean) return "";
+      if (clean === "restaurant" || clean === "restaurants") return "restaurant";
+      if (clean === "cafe" || clean === "cafes") return "cafe";
+      if (clean === "bakery" || clean === "bakeries") return "bakery";
+      if (clean === "supermarket" || clean === "supermarkets") return "supermarket";
+      if (clean === "hotel" || clean === "hotels") return "hotel";
+      if (clean === "catering" || clean === "caterer" || clean === "caterers") return "catering";
+      return clean.replace(/\s+/g, "-");
+    }
 
     function applyHomeFilter(filter) {
       activeFilter = filter || "all";
       var shown = 0;
 
-      chips.forEach(function (other) {
-        var active = other.dataset.filter === activeFilter;
-        other.classList.toggle("active", active);
-        other.setAttribute("aria-pressed", String(active));
-      });
+      if (chipsContainer) {
+        chipsContainer.querySelectorAll(".chip").forEach(function (other) {
+          var active = other.dataset.filter === activeFilter;
+          other.classList.toggle("active", active);
+          other.setAttribute("aria-pressed", String(active));
+        });
+      }
 
       allHomeCards.forEach(function (card) {
-        var matches = activeFilter === "all" || card.dataset.cats.split(" ").indexOf(activeFilter) !== -1;
+        var cardType = card.dataset.businessType || "";
+        var matches = activeFilter === "all" || cardType === activeFilter;
         var show = matches && shown < HOME_LIMIT;
         card.hidden = !show;
         if (show) shown++;
@@ -1538,18 +1560,20 @@
       if (empty) {
         if (shown === 0) {
           empty.textContent = allHomeCards.length
-            ? "No meals in this category yet."
+            ? "No meals from this business type yet."
             : "No meals available right now. Check back soon.";
         }
         empty.classList.toggle("show", shown === 0);
       }
     }
 
-    chips.forEach(function (chip) {
-      chip.addEventListener("click", function () {
+    if (chipsContainer) {
+      chipsContainer.addEventListener("click", function (event) {
+        var chip = event.target.closest(".chip");
+        if (!chip) return;
         applyHomeFilter(chip.dataset.filter);
       });
-    });
+    }
 
     if (!window.WafraPublicMenu) {
       if (empty) empty.classList.add("show");
@@ -1574,16 +1598,31 @@
     var partnerById = {};
     partners.forEach(function (p) { partnerById[String(p.id)] = p; });
 
-    function categoriesForItem(item) {
-      var cats = ["meals"];
+    /* Ensure any custom business_type created on a verified partner also gets a filter chip. */
+    if (chipsContainer) {
+      var existingFilters = new Set(
+        Array.prototype.map.call(chipsContainer.querySelectorAll(".chip"), function (btn) {
+          return btn.dataset.filter;
+        })
+      );
+      partners.forEach(function (p) {
+        var rawType = String(p.businessType || "").trim();
+        var key = normalizeBusinessType(rawType);
+        if (!key || existingFilters.has(key)) return;
+        existingFilters.add(key);
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip";
+        btn.dataset.filter = key;
+        btn.setAttribute("aria-pressed", "false");
+        btn.textContent = rawType;
+        chipsContainer.appendChild(btn);
+      });
+    }
+
+    function businessTypeForItem(item) {
       var partner = partnerById[String(item.partnerId)] || {};
-      var text = [partner.businessType, partner.businessCategory, item.business, item.name, item.description].join(" ").toLowerCase();
-      if (/baker|pastr|bread|croissant|cake|dessert|sweet|donut|tart|patisserie/.test(text)) cats.push("bakeries");
-      if (/cafe|café|coffee|espresso|latte|tea|juice|smoothie|drink|beverage/.test(text)) cats.push("cafes");
-      if (/restaurant|grill|kitchen|burger|pizza|shawarma|chicken|pasta|salad|bowl|rice|sushi|seafood|fast\s*food|diner|bistro|eatery/.test(text) || cats.length === 1) {
-        cats.push("restaurants");
-      }
-      return cats.join(" ");
+      return normalizeBusinessType(partner.businessType);
     }
 
     function mealFromCard(card) {
@@ -1621,7 +1660,7 @@
       card.dataset.partnerId = String(item.partnerId || "");
       card.dataset.city = item.city || "";
       card.dataset.pro = item.isPro ? "1" : "0";
-      card.dataset.cats = categoriesForItem(item);
+      card.dataset.businessType = businessTypeForItem(item);
 
       var photo = item.imageUrl || "assets/images/food-donation-home.webp";
       var from = item.city ? item.business + " · " + item.city : item.business;
